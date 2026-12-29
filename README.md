@@ -1,39 +1,25 @@
-# Erdős #128 · What happens at 20 and 21 vertices?
+# Erdős #614 · Structural stability and labelled counts
 
-[Proof and method](PROOF.md) · [Problem](https://erdosproblemaday.com/problem/128) · [Formal statement](https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/128.lean)
+**aperezlillo · 29 December 2026**
 
-**Computer-assisted partial result by aperezlillo, 27 December 2026.** Among triangle-free graphs on 21 vertices, the largest possible minimum edge count induced by ten vertices is **6**. At 20 vertices the known value is **8**. We find just two extremal graphs up to isomorphism, the balanced expansions of the pentagon and the Petersen graph. Every uniform t-fold expansion of a triangle-free graph of order 21 admits a floor half costing at most **6t² + 4t floor(t/2)**, sharp for every positive integer t. We also obtain a deficit bound at order 20. The general conjecture is unresolved by this work.
+[PROOF.md](PROOF.md) is a self-contained partial result. For k ≥ 500 and 1 ≤ q = n−k−1 < ceil(3k/2)−1 we propose a description of **every** feasible complement with at least binom(k+1,2)+q−k/2 edges. We use it to count the labelled minimizers in both bands. The problem for general n,k remains open.
 
-## Reproduction
+## Prior work and limitations
 
-No downloads or libraries are required beyond Python 3.10+ and a C++17 compiler supporting GCC/Clang bit-count builtins. Run the following in this directory on a Unix-like system. A full audit may take several minutes. It explores the graph space from the singleton, without external graph files. The expected files are for comparison only.
+- [Problem statement and submissions](https://erdosproblemaday.com/problem/614), [community catalogue](https://github.com/teorth/erdosproblems/blob/9c09064096492e8d02dd03cc5cb7240816b99094/data/problems.yaml), [formal statement](https://github.com/google-deepmind/formal-conjectures/blob/2f51450d7bfe7d2ba47bfe75ca6436bc1f14fd51/FormalConjectures/ErdosProblems/614.lean). The original problem is attributed to Faudree, Rousseau and Schelp. The [tracker survey](https://erdosproblemaday.com/day/614-induced-min-degree-turan) describes the complement reduction of Tang and Ma and the earlier near-diagonal results.
+- [Ivaj's reviewed result](https://erdosproblemaday.com/submission/49pmyv) and [proof](https://github.com/Ivaj1/erdos-614-lean/blob/932e66ef5acabbbb334d65db8c882f3eb92f4117/PROOF.md) give the values through n=2k+1 and strict improvement over the first formula afterwards. [JaviDev](https://erdosproblemaday.com/submission/ztyj4j) gives related constructions and finite results.
+- [Ovul's tables and prior-work survey](https://github.com/tunaovul/erdos614-certified-values/blob/f9ce18b7a65b09dfc3e0f7888fcddf9df623ad56/THRESHOLDS.md) explicitly claim **both numerical bands here** (Theorems A and B), and much more. Theorem D gives related stability under minimum-degree assumptions. Section 3.14 discusses clique contraction, cycle restrictions and work of Koch. These ingredients have precedents. We use a high minimum-degree core, short-cycle augmentation and a proof of the average-degree girth bound by counting non-returning walks. The counts then use classical weighted Cayley–Prüfer enumeration.
+- We did not find the full near-optimal classification and resulting labelled counts in the material checked. The search was not exhaustive. In particular we did not independently verify every preprint discussed by Ovul or establish priority. No claim is made to a new extremal value.
+
+## Reproduce
+
+Python 3.10+ without dependencies. The analytic proof does not use this program.
 
 ```sh
-sh reproduce.sh
+python3 check.py
+python3 check.py 500 1
 ```
 
-For a quick check using the 33 stored representatives at order 20, run:
+With arguments k q the program prints the **total** count on a fixed set of n = k+1+q labels, allowing W to vary. Without arguments it compares the formula per fixed clique with direct enumeration of simple contractions of the target edge count, grouped by clique permutations to check every possible expansion. It uses no cycle or connectivity filter. Tests at small k are auxiliary consistency checks on the counting step only. They assume a fixed clique and simple contraction and lie outside the theorem's k range. They cannot establish structural stability.
 
-```sh
-python3 -I check.py
-python3 -I witness.py
-c++ -O3 -std=c++17 extension.cpp -o extension
-./extension < audit6.graphs
-```
-
-The quick check is conditional on completeness of the stored lists. Run the full generation for that part.
-
-| File | Meaning |
-| --- | --- |
-| census.cpp | Generate and deduplicate eligible maximal triangle-free graphs. AUDIT adds direct checks of extensions, retained subsets and maximality. |
-| audit6.txt, audit7.txt | Order and number of survivors for the two exclusion thresholds. |
-| audit6.graphs, audit7.graphs | Final small layers from order 19 onward. Order followed by decimal adjacency masks, bit i for vertex i, starting at 0. |
-| extension.cpp, extension.txt | Independently test every possible neighbourhood of the added vertex for every retained order-20 parent. Columns give parent index, ten-set minimum, count of nine-sets costing at most six, count of ten-sets costing seven, and neighbourhood count. |
-| check.py, checks.txt | Quotient, edge count, minimum, minimizer count, set of positive edge frequencies and number of missing edges from their union. |
-| witness.py, witness.txt | Number of ten-sets, minimum, minimizer count and minimum doubled cost when another vertex is selected at half weight in the order-21 example. |
-
-The full census command takes the last order, subset size, cutoff and an optional argument requesting the graph dump. Each surviving graph has every subset of that size strictly above the cutoff. The tagged layers in the output end at the first zero. The generation strategy is related to maximal triangle-free expansion methods such as [Brinkmann, Goedgebeur and Schlage-Puchta](https://arxiv.org/abs/1208.0501). The sparse-set pruning idea was already used by [qper74](https://github.com/qper74/erdos-128-sparse-halves/blob/dc4c689fb9a9efa390d7d7d37356c3515521cbc4/problems/erdos-128/census.md). This implementation uses minimum-degree deletion, exact adjacency checks and its own isomorphism filter.
-
-## Scope of review
-
-OpenAI Codex (GPT-6 family, exact build unavailable) wrote the proof, code and documentation and ran the computations. Separate agent contexts checked literature and reviewed the algorithm and mathematical argument. One reviewer contributed the direct subset and extension audit. Another supplied the elementary half-mass argument. The account holder directed the project. No independent human verification, publication priority or Lean formalization is claimed.
+OpenAI Codex wrote the proof and code and ran the checks under user direction. No human mathematical review is asserted.
