@@ -1,84 +1,94 @@
-"""Audit the order-20 classification. Uses no external graph packages or stored labels."""
-import itertools
+"""Finite cross-checks for the lattice row argument. Python 3.10+, no packages."""
 from collections import Counter
-from pathlib import Path
+from fractions import Fraction
+from itertools import combinations
+from math import gcd
 
 
-def require(condition):
-    if not condition:
-        raise ValueError('verification failed')
+def require(ok, context):
+    if not ok:
+        raise AssertionError(context)
 
 
-def identify(g):
-    # Quotient by equal open neighbourhoods. Recognise Petersen as KG(5,2).
-    blocks = list(dict.fromkeys(g))
-    size = len(blocks)
-    require(size in (5,10) and all(g.count(v) == 20//size for v in blocks))
-    adj = [{j for j,y in enumerate(blocks) if (x >> g.index(y)) & 1} for x in blocks]
-    if size == 5:
-        model = [{(i-1)%5, (i+1)%5} for i in range(5)]
-    else:
-        pairs = list(map(set,itertools.combinations(range(5), 2)))
-        model = [{j for j,y in enumerate(pairs) if x.isdisjoint(y)} for x in pairs]
-
-    def match(mapping):
-        u = len(mapping)
-        if u == size:
-            return True
-        for v in range(size):
-            if v not in mapping and all((j in adj[u]) == (w in model[v])
-                                        for j,w in enumerate(mapping)):
-                if match(mapping+[v]):
-                    return True
-        return False
-
-    require(match([]))
-    return 'C5' if size == 5 else 'Petersen'
+def brute(points):
+    values = Counter(abs((x1-x0)*(y2-y0)-(x2-x0)*(y1-y0))
+                     for (x0, y0), (x1, y1), (x2, y2) in combinations(points, 3))
+    values.pop(0, None)
+    return values
 
 
-def inspect(g,k):
-    n = len(g)
-    vertices = range(n)
-    require(all(0 <= g[i] < 1<<n and not (g[i]>>i)&1 for i in vertices))
-    edges=set()
-    for i,j in itertools.combinations(vertices,2):
-        adjacent = (g[i]>>j)&1
-        require(adjacent == (g[j]>>i)&1)
-        require(bool(adjacent) != bool(g[i]&g[j]))
-        if adjacent:
-            edges.add((i,j))
-    best = n*n
-    freq = Counter()
-    coverage = Counter()
-    for part in itertools.combinations(vertices,k):
-        mask = sum(1<<j for j in part)
-        cost = sum((g[j]&mask).bit_count() for j in part)//2
-        freq[cost] += 1
-        if cost <= best:
-            if cost < best:
-                best = cost
-                coverage.clear()
-            inside = edges.intersection(itertools.combinations(part,2))
-            require(len(inside)==cost)
-            coverage.update(inside)
-    return len(edges),best,freq[best],set(coverage.values()),len(edges-coverage.keys())
+def row_counts(points, D):
+    """Count by taking only integral candidates whose middle point is present."""
+    rows = {}
+    for x, y in points:
+        rows.setdefault(y, []).append(x)
+    for r in rows.values():
+        r.sort()
+        require(len(r) == r[-1]-r[0]+1, r)
+    total = 0
+    for i, j in combinations(sorted(rows), 2):
+        s = j-i
+        a, b = rows[i], rows[j]
+        if D % s == 0:
+            step = D//s
+            total += max(0, len(a)-step)*len(b) + max(0, len(b)-step)*len(a)
+        for h in range(1, s):
+            d = gcd(h, s)
+            if D % d:
+                continue
+            q = s//d
+            shift = (D//d)*pow(h//d, -1, q) % q
+            middle = rows.get(i+h, [])
+            for sign in (-1, 1):
+                for x in a:
+                    for z in range(b[0]+(x-sign*shift-b[0]) % q, b[-1]+1, q):
+                        m, rem = divmod((s-h)*x+h*z+sign*D, s)
+                        require(rem == 0, (i, j, h, x, z, sign, D))
+                        inside = bool(middle) and middle[0] <= m <= middle[-1]
+                        if a[0]+D <= x <= a[-1]-D and b[0]+D <= z <= b[-1]-D:
+                            require(inside, ("trim", i, j, h, x, z, D))
+                        total += inside
+    return total
 
 
-def audit(path):
-    found = {}
-    for line in Path(path).read_text().splitlines():
-        n,data = line.split()
-        if int(n)!=20:
-            continue
-        g = list(map(int,data.split(',')))
-        require(len(g)==20)
-        name = identify(g)
-        require(name not in found)
-        found[name] = inspect(g,10)
-    require(found == {'Petersen': (60,8,540,{72},0), 'C5': (80,8,60,{6},0)})
-    for name in sorted(found):
-        print(name,found[name])
+def weighted_check(a, D):
+    """Check that the phi sum with q=1 removed equals the h sum."""
+    W = len(a)-1
+    lhs = Fraction()
+    rhs = Fraction()
+    for i, j in combinations(range(W+1), 2):
+        s = j-i
+        for d in range(1, s):
+            if s % d or D % d:
+                continue
+            q = s//d
+            phi = sum(gcd(k, q) == 1 for k in range(1, q+1))
+            lhs += Fraction(2*a[i]*a[j]*phi, q)
+        for h in range(1, s):
+            d = gcd(h, s)
+            if D % d == 0:
+                rhs += Fraction(2*a[i]*a[j]*d, s)
+    require(lhs == rhs, (a, D, lhs, rhs))
 
 
-if __name__ == '__main__':
-    audit('audit7.graphs')
+def test(name, pts):
+    hist = brute(pts)
+    lo, hi = min(y for x, y in pts), max(y for x, y in pts)
+    a = [sum(y == i for x, y in pts) for i in range(lo, hi+1)]
+    for D in range(1, max(hist)+2):
+        require(row_counts(pts, D) == hist[D], (name, D))
+        weighted_check(a, D)
+    print(name, "n", len(pts), "max", max(hist.values()), "at D",
+          sorted(k for k in hist if hist[k] == max(hist.values())))
+
+
+if __name__ == "__main__":
+    for w, h in [(3, 2), (4, 3), (10, 2), (7, 7), (9, 6)]:
+        test(f"{w}x{h}", [(x, y) for x in range(w) for y in range(h)])
+    tri = [(x, y) for x in range(9) for y in range(9-x)]
+    test("triangle", tri)
+    test("sheared", [(x+17*y-100, y-2) for x, y in tri])
+    test("disk", [(x, y) for x in range(-4, 5) for y in range(-4, 5)
+                  if x*x+y*y <= 16])
+    test("gaps", [(0, 0), (1, 2), (2, 5)])  # unimodular, empty intervening rows
+    print("All finite checks passed.")
