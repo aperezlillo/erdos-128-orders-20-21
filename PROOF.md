@@ -1,75 +1,79 @@
-# The order-21 maximum and the order-20 equality cases for Erdős #128
+# A shorter six-colour threshold for Erdős problem 1011
 
-**aperezlillo · 27 December 2026 · Computer-assisted partial result**
+**aperezlillo · 29 December 2026 · Computer-assisted partial result**
 
-Let s(G) denote the minimum edge count induced by exactly ten vertices of a finite simple graph G. At both orders 20 and 21 this is the floor half. We propose the following two results for triangle-free graphs.
+Write $T(x)=\lfloor x^2/4\rfloor$ and let $M_6(n)$ be the largest size of a simple triangle-free graph of order $n$ and chromatic number at least six.
 
-1. At order 21 the maximum of s(G) is **6**.
-2. At order 20 the maximum is **8**. Up to isomorphism the only graphs attaining 8 are the balanced blow-up of the five-cycle with four vertices per class and the balanced blow-up of the Petersen graph with two per class.
+**Theorem.** For every integer $n\ge204$,
 
-The value 8 at order 20 was already known. The [qper74 census](https://github.com/qper74/erdos-128-sparse-halves/blob/dc4c689fb9a9efa390d7d7d37356c3515521cbc4/problems/erdos-128/census.md) gives the bound through order 25, including s(G) ≤ 8 at order 21, and describes the order-21 example used below in connection with **eleven** vertices. The proposed contributions concern the sharp value at 21 and the exhaustive equality classification at 20. No priority claim is made. Neither the files nor the correctness of that census are needed for these two results.
+$$M_6(n)=T(n-12)-36=T(n)-6n,\qquad f_6(n)=T(n)-6n+1.$$
 
-## Reduction to maximal graphs
+Here $f_6$ uses the edge threshold convention in [Erdős #1011](https://erdosproblemaday.com/problem/1011). The contribution is the interval $204\le n\le371$ relative to the six-colour result of Cinna Davis and OpenAI Codex. The cutoff is sufficient. There is no claim of optimality or of a solution for general chromatic number.
 
-Fix b = 6 or 7. Call a graph eligible if every ten vertices induce at least b+1 edges. This property holds vacuously below order ten and is preserved under induced restriction and edge addition. Every triangle-free graph can be completed to a maximal triangle-free graph on its own vertex set. In a triangle-free graph, maximality is equivalent to each nonedge having a common neighbour. We generate exactly the eligible maximal triangle-free graphs up to isomorphism, starting from the singleton.
+## 1. Inputs and reduction
 
-Take such a graph F of order n+1 and let z be a minimum-degree vertex of degree d. Its neighbourhood S is independent. Complete F−z to a maximal triangle-free graph H. Every original nonedge outside the pairs internal to S retains a common neighbour, so completion adds edges only inside S. Thus H is eligible and has an isomorphic representative in the preceding layer by induction.
+Use the following prior results from [Cinna Davis and OpenAI Codex, general proof](https://itsdavis.com/solved-conjectures/results/erdos-1011/proof/) and [six-colour correction](https://itsdavis.com/solved-conjectures/results/erdos-1011/constant/). They are external inputs, including their finite arguments. See [the underlying files](https://github.com/1337isnot1337/solved-conjectures/tree/637f47213c851b3f60b991c45fe7f9d400f49edd/results/erdos-1011).
 
-Conversely, try S of size d in H, erase the edges inside S and add z adjacent precisely to S. The result is triangle-free. For maximality, S must dominate all vertices outside S and every nonadjacent pair across S and its complement must have a common neighbour outside S. These checks suffice. Nonedges within S share z. Nonedges entirely outside S preserve all common neighbours. The degree of i in S becomes deg_H(i)+1−deg_{H[S]}(i). Outside S it stays unchanged. We require every resulting degree to be at least d, so d ≤ δ(H)+1 and any vertex of degree below d is forced into S. Forced vertices have degree d−1 and hence cannot be adjacent in H. This proves completeness of the inverse step.
+* The construction in Section 1 of the correction note attains $T(n-12)-36$ for $n\ge54$.
+* A triangle-free graph needing at least six colours needs at least 12 vertex deletions to become bipartite (general proof, Section 5).
+* Among graphs attaining $M_6(n)$ choose a partition $S,P,Q$ with $P,Q$ independent that first minimizes $s=|S|$, then minimizes $e(S,P\cup Q)$. If $s=12$, the correction $c=e(G)-|P||Q|$ is at most $-36$. This is precisely the $s=12$ argument of Sections 2–5 of the correction note, including the classification it cites. The assumption $n\ge372$ is used for the **other** values of $s$ there. The support calculation for $s=12$ does not require the two sides to be balanced or to have particular sizes. Supplying an empty type if necessary does not affect the correction.
 
-## Search and audits
+Keep this choice of $G,S,P,Q$. Let $F=G[S]$. Since $P,Q$ are independent, $\chi(F)\ge4$. For an independent $I\subseteq S$, replacing its neighbours in $P$ by $I$ gives another independent set disjoint from $Q$. Minimality of $s$ implies $|N_P(I)|\ge|I|$ and similarly $|N_Q(I)|\ge|I|$.
 
-The generator in census.cpp branches over the first available member of S in the closed neighbourhood of an undominated vertex. Once domination holds, it uses all available vertices as choices. Excluding earlier choices in later branches is valid because each solution has a first such member. The degree tests on partial S only get stricter when S grows. In audit mode every parent's resulting list of sets S is compared with a direct scan of all nonempty subsets, testing the completed child's degree and maximality from scratch.
+For $v\in P\cup Q$ write $I_v=N(v)\cap S$, an independent set in $F$. All cross edges between disjoint labels are present by maximality, and intersecting labels forbid a cross edge. Nonempty labels on the same side are distinct. Indeed, duplicates are twins. Replace one duplicate in $P$ by a vertex joined precisely to $Q$. Deleting the twin does not decrease chromatic number. Its replacement keeps the graph triangle-free and recovers at least the lost edges by $|N_Q(I_v)|\ge |I_v|$. This contradicts either maximality or the tie-break on incidences. These are the exchange and support reductions of Davis and Codex.
 
-A child fails eligibility if a ten-set costs at most b. The test branches on including or excluding a vertex. The cheapest remaining individual costs into the already chosen set give a lower bound since all additional edges are nonnegative. Every successful rejection supplies a ten-set counted directly, or reuses a saved ten-set after recounting it. Audit mode also checks every ten-set of each retained graph. Integer signature collisions cannot remove distinct graphs. A graph is discarded as a duplicate only after a complete bijection preserving adjacency. Vertex signatures refine degrees by three rounds of unordered neighbour sums. Skipping an unused identical-neighbourhood twin is valid since swapping those two twins is an automorphism.
+For **each** proper four-colouring of $F$, each side has a label meeting all four colour classes. Otherwise colour one side using missing colours and the other with a fifth colour. Call the family of all independent sets meeting all four classes of one such colouring a clause. Each side must hit every clause. This necessary condition is also from the correction note.
 
-The key final layer counts are:
+## 2. A score bound for any partial choice of labels
 
-| Order | All ten-sets cost ≥ 7 | All ten-sets cost ≥ 8 |
-|---:|---:|---:|
-| 16 | 14,056 | 8,808 |
-| 17 | 50,312 | 15,101 |
-| 18 | 102,774 | 2,060 |
-| 19 | 19,379 | 2 |
-| 20 | 33 | 2 |
-| 21 | 0 | 0 |
+Take any maximum matching between $S$ and $P$ and denote its endpoints on the latter side by $P_0$. Every independent $I\subseteq S$ matches into $P$ by the exchange bound and Hall's theorem. In fact it matches into $P_0$. To see this, augment a matching of $I$ into $P$ to a maximum one without losing any matched vertex. In its symmetric difference with the original maximum matching, any endpoint in $P$ outside $P_0$ lies on an even alternating path to a vertex in $P_0$ (an odd path would augment one of the maximum matchings). Switching these paths preserves every matched vertex in $S$ and gives the assertion.
 
-An empty first column at 21 proves the upper bound 6. The two representatives in the second column at 20 prove the maximal-graph part of the classification after the following checks.
+Fix **any** $Y\subseteq Q$ and define
+$$
+D=e(F)+\sum_{q\in Y}|I_q|,\qquad
+w(I)=|I|-|\{q\in Y:I\cap I_q\ne\varnothing\}|.
+$$
+Then
+$$
+c\le D+\sum_{p\in P_0}w(I_p). \tag{1}
+$$
 
-## Sharpness and rigidity
+For $q\in Q\setminus Y$, match $I_q$ into $P_0$ to charge $|I_q|$ distinct missing edges there. For $p\in P\setminus P_0$ charge $|I_p|$ missing edges to $Q$ by exchange. Finally use every forced missing edge in $P_0\times Y$. These three sets of charges are disjoint. Subtracting them from the product of the part sizes and adding the incidences proves (1). Its empty-$Y$ case is the previous matching bound. Varying $Y$ lets us exploit clauses while retaining a bound with at most $s$ scores.
 
-At order 21 start with five independent triples U_i in a cycle, joining consecutive triples completely. Add five independent shadows w_i, each joined to all of U_{i−1} and U_{i+1}, and one apex joined to all shadows. These are all edges. This is a blow-up of the triangle-free Mycielski graph of the pentagon. The independent program witness.py constructs it and checks all 352,716 ten-sets. The minimum is 6, attained 45 times.
+## 3. Large deletions
 
-At order 20 the two final graphs in audit7.graphs have 60 and 80 edges. The program check.py groups equal open neighbourhoods and finds explicit isomorphisms of the quotients with the Petersen graph (disjointness of two-subsets of a five-set) and the pentagon, respectively. It directly enumerates all 184,756 ten-sets in each graph. The Petersen blow-up has 540 minimum sets of cost 8 and each edge occurs in 72 of them. The pentagon blow-up has 60 minimum sets of cost 8 and each edge occurs in 6 of them. Thus removing even one edge drops the minimum to at most 7. Every extremal triangle-free graph has a maximal completion in this list, so no proper spanning subgraph can be extremal.
+Write $\alpha=\alpha(F)$. Deleting a maximum independent set of $F$ from $G$ leaves a triangle-free graph requiring at least five colours, with a bipartizing deletion of size $s-\alpha$. Any such graph requires at least six deletions. Otherwise the subgraph induced by the at most five deleted vertices needs at least three colours, hence must be a five-cycle on exactly five vertices. Three-colour the cycle. Every independent neighbourhood on one side has at most two vertices on the cycle, so use missing colours on that side and a fourth colour on the other. This gives a contradiction.
 
-## Consequences for larger graphs
+Thus $s-\alpha\ge6$. Each degree in $F$ is at most $\alpha$, and the complement $B$ of a maximum independent set meets every edge. The graph $F[B]$ needs at least three colours, hence contains an odd cycle of length at least five. Thus
+$$e(F)=\sum_{v\in B}\deg_F(v)-e(F[B])\le(s-\alpha)\alpha-5.$$
+Applying (1) with $Y$ empty gives
+$$
+e(G)\le T(n-s)+e(F)+s\alpha
+\le T(n-s)+s^2-(s-\alpha)^2-5\le T(n-s)+s^2-41.
+$$
+For $14\le s\le n/5$ the last expression is nonincreasing in $s$, by taking the floor of a nonincreasing quadratic. At $s=14$ this suffices since $T(n-12)-T(n-14)=n-13\ge191=14^2-5$.
 
-### A sharp bound for every uniform expansion of order 21
+For $s\ge n/5$, the disjoint independent open neighbourhoods at opposite ends of each edge have total size at most $n-s$. Summing degree sums over edges gives $4e(G)^2/n\le(n-s)e(G)$ by Cauchy–Schwarz. Thus $e(G)\le n^2/5\le T(n)-6n$ for $n\ge204$.
 
-For any real q between 0 and 1/2, select ten vertices at full weight and one other at weight q in a triangle-free graph on 21 vertices. Count each edge by the product of its endpoint weights. There is a selection of cost at most **6 + 4q**. We give a deduction from the order-21 result above, independent of any external census of eleven-sets.
+## 4. Thirteen deletions
 
-For any minimum ten-set A, put B = V ∖ A. If every vertex of B sees at least six members of A, then B is independent by pairwise intersection of the neighbourhoods in A, giving a zero-cost selection. Otherwise choose a vertex of B with at most five neighbours in A. If s(G) ≤ 5, use 5 + 5q ≤ 6 + 4q. In the remaining case s(G) = 6 we prove that some ten-set of cost six has an outside vertex with at most four neighbours inside.
+We prove $c\le60$ with the finite check below. This suffices since
+$$T(n-12)-T(n-13)=\lfloor(n-12)/2\rfloor\ge96=36+60.$$
 
-Suppose to the contrary that **every** ten-set of cost 6 has each outside vertex adjacent to at least five of its members. Every eleven-set then spans at least nine edges. Indeed, removing a maximum-degree vertex from one with at most eight edges leaves at most six (for seven or eight edges its maximum degree is at least two). Equality at six is impossible since the removed vertex would have degree at most two in the eleven-set. Likewise an eleven-set with exactly nine edges has maximum degree at most two: removing a vertex of degree at least three would leave fewer than six edges or exactly six with a removed vertex of degree three.
+Fix $F$ on 13 vertices and a partial choice $Y$ of nonempty labels on $Q$. Compute (1) over all nonempty independent sets of $F$. We use either of two upper bounds for the sum in (1).
 
-Fix A as above. Write the pattern of a vertex in B for its neighbours in A. The endpoints of any edge of B have disjoint patterns of size at least five, so they partition A into two independent five-sets. Group equal patterns together, pairing complementary classes X,Y whenever some edge joins them. Every edge of B runs inside one such pair. Vertices not in an active pair are isolated within B. For a pair X,Y let P be the five vertices in A missed by X. Then X ∪ P is independent, as is Y ∪ (A ∖ P).
+1. For each positive integer $j\le13$ count the sets of score at least $j$ and the vertices in their union. Take the smaller of these two numbers, and sum over $j$. Indeed the corresponding labels in $P_0$ are distinct and have distinct representatives given by the matching. Dropping negative scores only raises this bound.
+2. Choose $k\le7$ clauses that are pairwise disjoint **as families of options**. Choose one actual witness in $P$ per clause. Their labels have distinct representatives, as proved below. Thus a maximum matching can be chosen to include all these witnesses, by augmentation. For this matching use the sum of the $k$ separate maximum scores in the clauses, plus the largest $13-k$ positive scores among all distinct labels (pad with zeros if necessary). Even allowing the forced labels again in this latter list gives a valid upper bound. The matching can depend on the bound being tested.
 
-- No class of an active pair has size at least four. Five would give an independent ten-set. If one class has size four and neither side is larger, take the resulting independent nine-set and one vertex of B outside the pair. It adds at most five edges.
-- Suppose a class X has size three. Another pair is necessary since a lone pair has at most nine edges and attaining nine requires degree three. If two other pairs exist, select one vertex from each on a side seeing at most two members of P. Together with X ∪ P this costs at most four. The same works using two vertices on one side of the only other pair if both its sides have size at least two. Thus there are just two pairs, the other of sizes (p,1) with p ≤ 3. The first must have sizes (3,3). Otherwise there are at most 3·2+3 = 9 edges, with equality forcing degree three. There is an isolated vertex b in B outside both pairs, since 6+p+1 ≤ 10. Take an edge uv from the second pair. Adding u,v to X ∪ P or to Y ∪ (A ∖ P) gives cost exactly 6 in each case, five incidences into the chosen half of A and the edge uv. Thus b sees at least five members of each ten-set. Since b is isolated in B it sees all of A, impossible because A has an edge.
-- Now all active classes have size at most two. There must be at least two pairs of sizes (2,2). With no such pair the edge count is at most two thirds the number of vertices. With only one, the other seven vertices can contribute at most four more edges, again fewer than nine altogether. The remaining three vertices must therefore include a third active pair. Take X ∪ P from the first pair. Add two vertices from the same side of the second pair seeing at most two in P each, and one vertex of the third pair seeing at most two in P. This ten-set has cost at most six, hence exactly six. Each added vertex sees exactly two in P. A vertex opposite the last one in the third pair therefore sees three in P and at most one other member of the ten-set. This contradicts the required five.
+**Representatives lemma.** The union of any two of the chosen labels cannot be independent. If it were, the union itself would belong to both clauses. For any subcollection of $t\le7$ labels, let $U$ be their union and let $A$ be one of them. All have size at least four. Their intersections with $U\setminus A$ are distinct, since two labels agreeing there have independent union (the common outside part has no edge to either inside part). If $|U|<t$, this is immediately impossible for $t\le4$. For $t=5,6,7$ it gives $t\le2^{t-5}$, impossible in each case. Hall's theorem applies.
 
-In a uniform t-fold blow-up set q = floor(t/2)/t. Take the ten full classes and floor(t/2) members of the partially weighted class. The same choice works in every spanning subgraph, giving at most **6t² + 4t floor(t/2)** edges, strictly below (21t)²/50.
+## 5. Exhaustive check
 
-The bound is sharp for every positive integer t for the example in witness.py. At a minimum one can move selected mass between any two partial classes until one is empty or full, without increasing the cost, by the concavity argument below. This leaves ten full classes and floor(t/2) vertices in another class. For each fixed ten-set and extra vertex, the normalized cost is affine in q. It is at least 6 at q = 0 and at least 8 at q = 1/2 by the exhaustive minimum of 16 for 2e(T)+|N(x)∩T|. Interpolating gives the matching lower bound 6 + 4q for every such choice.
+[check.cpp](check.cpp) uses finite sets and integer comparisons. Run as specified in [README.md](README.md).
 
-### Rigidity at order 20 and a deficit bound
+* Generate every saturated triangle-free graph up to isomorphism through order 13, starting with one vertex. For each preceding graph and each subset of its vertices, delete all edges within the subset and add a vertex with that neighbourhood. Retain exactly the graphs in which every distinct pair is either adjacent or has a common neighbour, exclusively. For completeness, delete any vertex from a saturated triangle-free graph and saturate the remainder. Only edges inside the old neighbourhood can be added, since every other nonedge retains a common neighbour. The stated operation reconstructs the original graph.
+* Keep all graphs not three-colourable, then close under single-edge deletions preserving this property. Every triangle-free graph needing four or more colours occurs, by reversing a saturation sequence. At each stage discard a duplicate only upon finding a bijection preserving adjacency and nonadjacency for every pair. Modular signatures are only bucket filters. A missed isomorphism would add work. Colourings try existing colours and at most one new colour in vertex order, which suffices up to colour permutations.
+* Work with $\alpha\le7$ by Section 3. Form all clauses by enumerating the four-colourings and the nonempty independent sets. Discard graphs with an empty clause as impossible. For each remaining graph start with $Y$ empty. Close a node if (1) with either upper bound is at most 60. The second test greedily tries disjoint clauses of least maximum score. Any such choice is sound.
+* Otherwise pick one clause not hit by $Y$ and try **every** option as a new member of $Y$. Every actual right side extending $Y$ occurs in at least one branch. Selection of the clause uses a bounded lookahead solely for ordering. If the selection fails or any child remains inconclusive, the program fails. Each branch adds a distinct option. The tests on $P$ use the whole list of clauses, independent of which have been hit on $Q$.
 
-For a 20-vertex triangle-free template, either an entire ten-class choice costs at most 7t², or the template is one of the two equality cases. In these two cases, if D edges of the full blow-up are missing, averaging over the minimum ten-sets counted above gives at most **8t²−(2/15)D** for Petersen and **8t²−D/10** for the pentagon. Each deleted edge is counted with the frequency of its template edge. The complete lifts attain 8t²: shift selected mass between any two partially selected classes, keeping its sum fixed. The cost is affine or concave quadratic, so one endpoint does not increase cost and leaves at least one fewer partial class. The total 10t forces all final classes to be full or empty.
-
-These conclusions rely on the template hypothesis. The general sparse-half problem remains open in this work.
-
-## Additional cross-checks
-
-Starting with the 33 stored parents, extension.cpp independently tries all 2²⁰ neighbourhoods on each. For an old ten-set T, its cost in the child is e(T)−e(T∩S). For a nine-set T augmented by the new vertex the cost is e(T)−e(T∩S)+|T∩S|. The program first looks for a certificate using old ten-sets of cost seven or nine-sets of cost at most six. If this fails it scans all nine- and ten-sets. In all 34,603,008 cases it finds cost at most six, even without requiring minimum degree or maximality of the child. This cross-check assumes the list of parents, whose completeness is addressed by the generation proof.
-
-For the order-21 example, the last output of witness.py is the minimum over ten-sets T and outside vertices x of 2e(T)+|N(x)∩T|. It equals 16. This extra computation is not needed for the unweighted result.
+The generation gives 392 saturated graphs of order 13, then 1,110 graphs requiring at least four colours. All satisfy the independence bound. Exactly 332 have no empty clause. All their searches close with $c\le60$. Combining the cases proves the asserted interval, subject to the stated earlier inputs. $\square$
