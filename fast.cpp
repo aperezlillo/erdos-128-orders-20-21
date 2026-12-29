@@ -1,3 +1,4 @@
+#include <omp.h>
 #include <algorithm>
 #include <array>
 #include <cstdint>
@@ -9,7 +10,7 @@
 using namespace std;
 using U=uint32_t;
 using L=uint64_t;
-constexpr int MAXN=24;
+constexpr int MAXN=25;
 using Graph=array<U,MAXN>;
 int pop(U x){return __builtin_popcount(x);}
 int bit(U x){return __builtin_ctz(x);}
@@ -81,29 +82,52 @@ struct Level{
     }
 };
 
-// Every potential new member already pays its edges to used. If the
-// cheapest count such payments exceed budget, continuing cannot work.
-bool sparse(const Graph& g,U pool,U used,int count,int budget,U& witness){
-    if(!count){witness=used;return true;}
-    if(pop(pool)<count) return false;
-    int hist[MAXN+1]={};
-    int best=MAXN+1, pick=-1;
+
+
+
+// Remove r vertices covering at least goal edges. Within a branch,
+// the sum of the r largest remaining degrees bounds further coverage.
+bool remove_r(const Graph& g,U all,U pool,int r,int goal,U& witness){
+    if(goal<=0){
+        while(r--){pool&=all;U b=pool&-pool;all^=b;pool^=b;}
+        witness=all;
+        return true;
+    }
+    if(!r || pop(pool)<r)return false;
+    int hist[MAXN+1]={};int high=0;
     EACH(i,pool){
-        int cost=pop(g[i]&used);
-        if(cost>budget){pool^=one(i);continue;}
-        hist[cost]++;
-        if(cost<best){best=cost;pick=i;}
+        int d=pop(g[i]&all);
+        hist[d]++; high=max(d,high);
     }
-    if(pop(pool)<count) return false;
-    int cap=budget;
-    for(int k=best, left=count; left>0; k++){
-        int take=min(hist[k],left);
-        cap-=take*k;left-=take;
-        if(cap<0) return false;
+    int slack=-goal, left=r,low=high;
+    for(;;low--){
+        if(left<=hist[low]){slack+=left*low;break;}
+        slack+=hist[low]*low;left-=hist[low];
     }
-    pool^=one(pick);
-    return sparse(g,pool,used|one(pick),count-1,budget-best,witness) ||
-           sparse(g,pool,used,count,budget,witness);
+    if(slack<0)return false;
+    if(r==1){
+        EACH(i,pool)if(pop(g[i]&all)>=goal){witness=all^one(i);return true;}
+        return false;
+    }
+    int spare=hist[low]-left;
+    while(true){
+        EACH(i,pool){
+            if(pop(g[i]&all)!=high)continue;
+            pool^=one(i);
+            if(remove_r(g,all^one(i),pool,r-1,goal-high,witness))return true;
+            if(pop(pool)<r)return false;
+            if(!spare){do{--low;}while(!hist[low]); spare=hist[low];}
+            --spare;
+            slack-=high-low;
+            if(slack<0)return false;
+        }
+        --high;
+    }
+}
+bool sparse(const Graph& g,U pool,U used,int count,int budget,U& witness){
+    int e=0;
+    EACH(i,pool)e+=pop(g[i]&pool);
+    return remove_r(g,pool,pool,pop(pool)-count,e/2-budget,witness);
 }
 bool sparse(const Graph& g,U pool,U used,int count,int budget){
     U dummy;
@@ -121,11 +145,11 @@ string encode(const Graph& g,int n){
 }
 
 #ifdef AUDIT
-vector<U> generated;
+thread_local vector<U> generated;
 #endif
 struct Extend{
     const Graph& g;
-    Level& layer;
+    Level* layer;
     int n,deg[MAXN]{};
     U all;
     int pruneK,pruneBudget;
@@ -146,6 +170,13 @@ struct Extend{
         Graph h=g;
         EACH(i,S) h[i]=(g[i]&outside)|one(n);
         h[n]=S;
+        // Delete a minimum-degree vertex of maximum neighbour degree sum.
+        int total=0;
+        EACH(i,S)total+=pop(h[i]);
+        for(int i=0;i<n;i++)if(pop(h[i])==pop(S)){
+            int val=0;EACH(j,h[i])val+=pop(h[j]);
+            if(val>total)return;
+        }
         if(pruneK && n+1>=pruneK){
             for(int j=0;j<min(64,nsaved);j++)
                 if(induced(h,saved[j])<=pruneBudget) return;
@@ -156,7 +187,7 @@ struct Extend{
                 return;
             }
         }
-        layer.insert(h,n+1);
+        layer->insert(h,n+1);
     }
     void grow(U S,U available,U need,int d,int left){
         if(!left){if(!need)accept(S);return;}
@@ -235,9 +266,12 @@ int main(int argc,char** argv){
     if(stop<2 || stop>MAXN || k<0 || k>stop || budget<0) return 2;
     vector<Graph> last(1);
     for(int n=2;n<=stop;n++){
-        Level next;
+        constexpr int threads=5;
+        Level next[threads];
+#pragma omp parallel for schedule(dynamic,128) num_threads(threads)
+
         for(auto& g:last){
-            Extend e{g,next,n-1,{},0,k,budget};
+            Extend e{g,&next[omp_get_thread_num()],n-1,{},0,k,budget};
 #ifdef AUDIT
             generated.clear();
 #endif
@@ -246,7 +280,10 @@ int main(int argc,char** argv){
             checkextensions(g,n-1);
 #endif
         }
-        last=move(next.list);
+
+        for(int t=1;t<threads;++t)
+            for(auto& h:next[t].list)next[0].insert(h,n);
+        last=move(next[0].list);
 #ifdef AUDIT
         for(const auto& g:last){
             if(!valid(g,n)) throw runtime_error("invalid template");
@@ -277,4 +314,6 @@ int main(int argc,char** argv){
         cout<<endl;
         if(last.empty()) break;
     }
+    return 0;
 }
+

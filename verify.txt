@@ -1,0 +1,16 @@
+23 11 1352078 8 171 all edges covered True
+22 11 705432 9 132 all edges covered True
+edges at 22 82
+extension 7 6
+extension 13 4
+extension 22 6
+extension 41 4
+extension 76 4
+extension 84 4
+extension 131 6
+extension 146 6
+extension 161 4
+extension 336 4
+extension 360 6
+extension 400 4
+extension 416 4

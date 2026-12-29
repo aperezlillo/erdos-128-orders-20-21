@@ -1,84 +1,73 @@
-"""Audit the order-20 classification. Uses no external graph packages or stored labels."""
-import itertools
-from collections import Counter
-from pathlib import Path
+"""Exhaust both examples and check all maximal independent supports for extensions."""
+from itertools import combinations
+from math import comb
 
-
-def require(condition):
-    if not condition:
-        raise ValueError('verification failed')
-
-
-def identify(g):
-    # Quotient by equal open neighbourhoods. Recognise Petersen as KG(5,2).
-    blocks = list(dict.fromkeys(g))
-    size = len(blocks)
-    require(size in (5,10) and all(g.count(v) == 20//size for v in blocks))
-    adj = [{j for j,y in enumerate(blocks) if (x >> g.index(y)) & 1} for x in blocks]
-    if size == 5:
-        model = [{(i-1)%5, (i+1)%5} for i in range(5)]
-    else:
-        pairs = list(map(set,itertools.combinations(range(5), 2)))
-        model = [{j for j,y in enumerate(pairs) if x.isdisjoint(y)} for x in pairs]
-
-    def match(mapping):
-        u = len(mapping)
-        if u == size:
-            return True
-        for v in range(size):
-            if v not in mapping and all((j in adj[u]) == (w in model[v])
-                                        for j,w in enumerate(mapping)):
-                if match(mapping+[v]):
-                    return True
-        return False
-
-    require(match([]))
-    return 'C5' if size == 5 else 'Petersen'
-
-
-def inspect(g,k):
-    n = len(g)
-    vertices = range(n)
-    require(all(0 <= g[i] < 1<<n and not (g[i]>>i)&1 for i in vertices))
-    edges=set()
-    for i,j in itertools.combinations(vertices,2):
-        adjacent = (g[i]>>j)&1
-        require(adjacent == (g[j]>>i)&1)
-        require(bool(adjacent) != bool(g[i]&g[j]))
-        if adjacent:
-            edges.add((i,j))
+def inspect(masks, weights, k):
+    labels = [i for i, size in enumerate(weights) for _ in range(size)]
+    n = len(labels)
+    rows = [sum(1 << j for j, b in enumerate(labels) if masks[a] >> b & 1)
+            for a in labels]
+    for i, a in enumerate(rows):
+        if a >> i & 1:
+            raise ValueError("loop")
+        for j, b in enumerate(rows):
+            if ((a >> j) ^ (b >> i)) & 1:
+                raise ValueError("asymmetry")
+            if (a >> j) & 1 and a & b:
+                raise ValueError("triangle")
     best = n*n
-    freq = Counter()
-    coverage = Counter()
-    for part in itertools.combinations(vertices,k):
-        mask = sum(1<<j for j in part)
-        cost = sum((g[j]&mask).bit_count() for j in part)//2
-        freq[cost] += 1
-        if cost <= best:
-            if cost < best:
-                best = cost
-                coverage.clear()
-            inside = edges.intersection(itertools.combinations(part,2))
-            require(len(inside)==cost)
-            coverage.update(inside)
-    return len(edges),best,freq[best],set(coverage.values()),len(edges-coverage.keys())
+    freq = checked = 0
+    cover = [0]*n
+    for group in combinations(range(n), k):
+        used = cost = 0
+        for i in group:
+            cost += (used & rows[i]).bit_count()
+            used |= 1 << i
+        checked += 1
+        if cost < best:
+            best, freq, cover = cost, 0, [0]*n
+        if cost == best:
+            freq += 1
+            for i in group:
+                cover[i] |= used & rows[i]
+    if checked != comb(n,k):
+        raise ValueError("incomplete")
+    print(n, k, checked, best, freq, "all edges covered", rows==cover)
+    if cover != rows:
+        raise ValueError("edge not covered")
+    return best
 
+if __name__ == "__main__":
+    graph = [340,424,673,594,1161,1094,2089,2070,3587,268,304,448]
+    weights = [1,1,2,2,2,2,2,2,3,2,2,2]
+    if inspect(graph, weights, 11) != 8:
+        raise ValueError("wrong minimum")
+    masks22 = [336,360,416,146,41,22,131,76,7]
+    sizes22 = [3,2,3,2,3,2,2,3,2]
+    if inspect(masks22, sizes22, 11) != 9:
+        raise ValueError("wrong minimum at 22")
 
-def audit(path):
-    found = {}
-    for line in Path(path).read_text().splitlines():
-        n,data = line.split()
-        if int(n)!=20:
+    # Neighbours of a new vertex must form an independent set. Enumerate
+    # maximal independent supports in the nine-class base. All twins of a
+    # chosen vertex can be added, so whole classes suffice.
+    from itertools import product
+    labels = [i for i, size in enumerate(sizes22) for _ in range(size)]
+    deg = [sum(w for j,w in enumerate(sizes22) if row >> j & 1)
+           for row in masks22]
+    print("edges at 22", sum(deg[j] for j in labels)//2)
+    costs = []
+    for v in product(*(range(w+1) for w in sizes22)):
+        if sum(v)==10:
+            cost = sum(v[i]*v[j] for i,j in combinations(range(9),2)
+                       if masks22[i] >> j & 1)
+            if cost<=8:
+                costs.append((cost,v))
+    for support in range(1,1<<9):
+        if any(bool(row & support) == bool(support >> i & 1)
+               for i,row in enumerate(masks22)):
             continue
-        g = list(map(int,data.split(',')))
-        require(len(g)==20)
-        name = identify(g)
-        require(name not in found)
-        found[name] = inspect(g,10)
-    require(found == {'Petersen': (60,8,540,{72},0), 'C5': (80,8,60,{6},0)})
-    for name in sorted(found):
-        print(name,found[name])
-
-
-if __name__ == '__main__':
-    audit('audit7.graphs')
+        best = min(e + sum(x for i,x in enumerate(v) if support >> i & 1)
+                   for e,v in costs)
+        print("extension",support,best)
+        if best>6:
+            raise ValueError("unexcluded extension")
