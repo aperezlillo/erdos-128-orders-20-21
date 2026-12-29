@@ -1,39 +1,42 @@
-# Erdős #128 · What happens at 20 and 21 vertices?
+# Erdős #188 · A density obstruction at length eight
 
-[Proof and method](PROOF.md) · [Problem](https://erdosproblemaday.com/problem/128) · [Formal statement](https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/128.lean)
+**aperezlillo · 29 December 2026 · Partial result**
 
-**Computer-assisted partial result by aperezlillo, 27 December 2026.** Among triangle-free graphs on 21 vertices, the largest possible minimum edge count induced by ten vertices is **6**. At 20 vertices the known value is **8**. We find just two extremal graphs up to isomorphism, the balanced expansions of the pentagon and the Petersen graph. Every uniform t-fold expansion of a triangle-free graph of order 21 admits a floor half costing at most **6t² + 4t floor(t/2)**, sharp for every positive integer t. We also obtain a deficit bound at order 20. The general conjecture is unresolved by this work.
+[Proof](PROOF.md) · [Integer verifier](check.py) · [Problem and submissions](https://erdosproblemaday.com/problem/188) · [Formal statement](https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/188.lean) · [Community database](https://github.com/teorth/erdosproblems/blob/main/data/problems.yaml)
 
-## Reproduction
+Erdős asks for the least k allowing a plane coloring without a red unit pair or a blue k-term unit-step arithmetic progression. For any coloring without red unit pairs and **any translation-invariant mean** on the plane, write p for its red fraction. Some algebraic unit direction has a fraction b of all-blue eight-term progression starts satisfying
 
-No downloads or libraries are required beyond Python 3.10+ and a C++17 compiler supporting GCC/Clang bit-count builtins. Run the following in this directory on a Unix-like system. A full audit may take several minutes. It explores the graph space from the singleton, without external graph files. The expected files are for comparison only.
+**49p + 100b > 10.**
 
-```sh
-sh reproduce.sh
+In particular, at p ≤ 1/5 some direction has b > 1/500. Avoidance at length eight requires p > 10/49 under every such mean. For measurable red sets the same necessary bound holds for lower density over large disks with arbitrary centers. The main statement requires no measurability of the coloring. The exact length remains undetermined here.
+
+## A geometric consequence
+
+[Disk theorem](DISKS.md) · [Auxiliary verifier](disks.py)
+
+Every red set contained in open disks of radius 1/2 with centers separated by at least 2 admits a blue eight-term progression, even for an aperiodic packing. In this case the proof can use classical continuous Bochner theory. A hypothetical covering by these disks forces incompatible center densities via the strip estimate and an angular inequality around each center.
+
+## Context and scope
+
+- Hoff, Hu and Liu, [Euclidean Ramsey Theory for Lines and Finite Configurations](https://arxiv.org/abs/2611.14131), use an 18-point triangular strip and a spectral inequality for length seven. Their [method and related bounds](https://erdosproblems.ai/wiki/problems/discrete_geometry/E0188/claims/2026_11_10_hoff_hu_liu) are the starting point. See also the independent approaches of [Plasma AI](https://erdosproblems.ai/wiki/problems/discrete_geometry/E0188/claims/2026_10_29_plasma_ai) and [Henry Bass](https://erdosproblems.ai/wiki/problems/discrete_geometry/E0188/claims/2026_11_15_bass).
+- We use the [rigidity theorem of OpenAI](https://github.com/openai/math/blob/main/preprints/The-Euclidean-plane-is-not-five-colorable-September-23-2026/build/sections/spectral.tex) for the nonmeasurable case. It is an external theorem, not verified by our script.
+- [Hu and Liu](https://github.com/pretzeledkoala/l2-lines) provide an avoiding construction at length 32. [Roa Hernández](https://erdosproblemaday.com/submission/t8j2v2) bounds the edits needed to avoid length 31 in that specific construction. The result here concerns all unit-distance-free red sets, regardless of periodicity.
+
+The proposed contribution is a density tradeoff at length **eight**, proved by allowing all independent masks and charging the missed 8-point windows explicitly. A potential on the overlapping eight-column patterns handles stationarity. Four short-distance nonnegativity constraints strengthen the spectral estimate. The literature search found no matching inequality but does not establish priority. This does not improve the unrestricted numerical bounds on k.
+
+## Verification
+
+Run `python3 -I check.py` with assertions enabled, using standard Python 3 and no installed packages. The calculation uses integer arithmetic throughout. Expected output follows.
+
+```text
+local potential checked on 595 vertices and 1278 edges
+scaled tail, second derivative numerator: 41356465223 63955994735627
+grid max, residual numerator: 4885675864486298189873672630095933938892 40066591361797827580089841
+verified
 ```
 
-For a quick check using the 33 stored representatives at order 20, run:
+The first comparison checks all legal strip words. The remaining comparisons certify a continuum of spectral frequencies, using the Bessel differential equation, a residual energy estimate, a curvature bound between grid points and a separate tail argument. The tables of integers in check.py are the certificate. No numerical optimization, external data, network access or paid API is needed to verify them.
 
-```sh
-python3 -I check.py
-python3 -I witness.py
-c++ -O3 -std=c++17 extension.cpp -o extension
-./extension < audit6.graphs
-```
+For the disk theorem also run `python3 -I disks.py`. This checks the sign of the Fourier transform on 37 intervals and the radial majorization on 2,210 intervals, with additional tests on the tails and both center-density bounds.
 
-The quick check is conditional on completeness of the stored lists. Run the full generation for that part.
-
-| File | Meaning |
-| --- | --- |
-| census.cpp | Generate and deduplicate eligible maximal triangle-free graphs. AUDIT adds direct checks of extensions, retained subsets and maximality. |
-| audit6.txt, audit7.txt | Order and number of survivors for the two exclusion thresholds. |
-| audit6.graphs, audit7.graphs | Final small layers from order 19 onward. Order followed by decimal adjacency masks, bit i for vertex i, starting at 0. |
-| extension.cpp, extension.txt | Independently test every possible neighbourhood of the added vertex for every retained order-20 parent. Columns give parent index, ten-set minimum, count of nine-sets costing at most six, count of ten-sets costing seven, and neighbourhood count. |
-| check.py, checks.txt | Quotient, edge count, minimum, minimizer count, set of positive edge frequencies and number of missing edges from their union. |
-| witness.py, witness.txt | Number of ten-sets, minimum, minimizer count and minimum doubled cost when another vertex is selected at half weight in the order-21 example. |
-
-The full census command takes the last order, subset size, cutoff and an optional argument requesting the graph dump. Each surviving graph has every subset of that size strictly above the cutoff. The tagged layers in the output end at the first zero. The generation strategy is related to maximal triangle-free expansion methods such as [Brinkmann, Goedgebeur and Schlage-Puchta](https://arxiv.org/abs/1208.0501). The sparse-set pruning idea was already used by [qper74](https://github.com/qper74/erdos-128-sparse-halves/blob/dc4c689fb9a9efa390d7d7d37356c3515521cbc4/problems/erdos-128/census.md). This implementation uses minimum-degree deletion, exact adjacency checks and its own isomorphism filter.
-
-## Scope of review
-
-OpenAI Codex (GPT-6 family, exact build unavailable) wrote the proof, code and documentation and ran the computations. Separate agent contexts checked literature and reviewed the algorithm and mathematical argument. One reviewer contributed the direct subset and extension audit. Another supplied the elementary half-mass argument. The account holder directed the project. No independent human verification, publication priority or Lean formalization is claimed.
+OpenAI Codex agents under the direction of aperezlillo developed the method for length eight, found coefficients with local linear programs and wrote the proof and integer checker. No human peer review or formal verification of this note is claimed.
