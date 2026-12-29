@@ -1,84 +1,108 @@
-"""Audit the order-20 classification. Uses no external graph packages or stored labels."""
-import itertools
+"""Exact finite illustrations for Erdős #734. Python 3.10+, standard library."""
 from collections import Counter
-from pathlib import Path
+from itertools import combinations, product
+from random import Random
 
 
-def require(condition):
-    if not condition:
-        raise ValueError('verification failed')
+def designs(n):
+    """Enumerate proper designs by covering the first uncovered pair."""
+    pairs = list(combinations(range(n), 2))
+    loc = {e: 1 << i for i, e in enumerate(pairs)}
+    options = [[] for _ in pairs]
+    for k in range(2, n):
+        for block in combinations(range(n), k):
+            mask = sum(loc[e] for e in combinations(block, 2))
+            options[(mask & -mask).bit_length() - 1].append((mask, frozenset(block)))
+
+    def visit(uncovered):
+        if not uncovered:
+            yield ()
+            return
+        i = (uncovered & -uncovered).bit_length() - 1
+        for mask, block in options[i]:
+            if mask & uncovered == mask:
+                for rest in visit(uncovered ^ mask):
+                    yield (block,) + rest
+
+    yield from visit((1 << len(pairs)) - 1)
 
 
-def identify(g):
-    # Quotient by equal open neighbourhoods. Recognise Petersen as KG(5,2).
-    blocks = list(dict.fromkeys(g))
-    size = len(blocks)
-    require(size in (5,10) and all(g.count(v) == 20//size for v in blocks))
-    adj = [{j for j,y in enumerate(blocks) if (x >> g.index(y)) & 1} for x in blocks]
-    if size == 5:
-        model = [{(i-1)%5, (i+1)%5} for i in range(5)]
-    else:
-        pairs = list(map(set,itertools.combinations(range(5), 2)))
-        model = [{j for j,y in enumerate(pairs) if x.isdisjoint(y)} for x in pairs]
-
-    def match(mapping):
-        u = len(mapping)
-        if u == size:
-            return True
-        for v in range(size):
-            if v not in mapping and all((j in adj[u]) == (w in model[v])
-                                        for j,w in enumerate(mapping)):
-                if match(mapping+[v]):
-                    return True
-        return False
-
-    require(match([]))
-    return 'C5' if size == 5 else 'Petersen'
+def inspect(points, blocks):
+    pairs = Counter(frozenset(e) for b in blocks for e in combinations(b, 2))
+    assert pairs == Counter(frozenset(e) for e in combinations(points, 2))
+    r = Counter(x for b in blocks for x in b)
+    M = max(Counter(map(len, blocks)).values())
+    for k in range(1, len(points)+1):
+        chosen = set(sorted(points, key=lambda x: -r[x])[:k])
+        touching = [b for b in blocks if chosen & b]
+        count = len(touching)
+        cost = sum(len(b)-1 for b in touching)
+        assert count**2 <= 2*M*cost <= 2*M*k*(len(points)-1)
+        assert sum(r[x] for x in chosen) <= count + k*(k-1)//2
+    return r
 
 
-def inspect(g,k):
-    n = len(g)
-    vertices = range(n)
-    require(all(0 <= g[i] < 1<<n and not (g[i]>>i)&1 for i in vertices))
-    edges=set()
-    for i,j in itertools.combinations(vertices,2):
-        adjacent = (g[i]>>j)&1
-        require(adjacent == (g[j]>>i)&1)
-        require(bool(adjacent) != bool(g[i]&g[j]))
-        if adjacent:
-            edges.add((i,j))
-    best = n*n
-    freq = Counter()
-    coverage = Counter()
-    for part in itertools.combinations(vertices,k):
-        mask = sum(1<<j for j in part)
-        cost = sum((g[j]&mask).bit_count() for j in part)//2
-        freq[cost] += 1
-        if cost <= best:
-            if cost < best:
-                best = cost
-                coverage.clear()
-            inside = edges.intersection(itertools.combinations(part,2))
-            require(len(inside)==cost)
-            coverage.update(inside)
-    return len(edges),best,freq[best],set(coverage.values()),len(edges-coverage.keys())
-
-
-def audit(path):
-    found = {}
-    for line in Path(path).read_text().splitlines():
-        n,data = line.split()
-        if int(n)!=20:
+def lists_test(points, blocks):
+    """Check the norm estimate on all indicator vectors at all degree cutoffs."""
+    r = inspect(points, blocks)
+    total = 0
+    for degree in sorted(set(r.values())):
+        low = {x for x in points if r[x] <= degree}
+        family = [b for b in blocks if b <= low]
+        if not family:
             continue
-        g = list(map(int,data.split(',')))
-        require(len(g)==20)
-        name = identify(g)
-        require(name not in found)
-        found[name] = inspect(g,10)
-    require(found == {'Petersen': (60,8,540,{72},0), 'C5': (80,8,60,{6},0)})
-    for name in sorted(found):
-        print(name,found[name])
+        n0 = len(low)
+        bound = degree + max(map(len, family))
+        for size in range(1, len(family)+1):
+            for Y in combinations(family, size):
+                mass = sum(map(len, Y))
+                norm2 = 0
+                for b in family:
+                    neighbors = sum(c != b and bool(b & c) for c in Y)
+                    norm2 += (n0*neighbors - len(b)*mass)**2
+                assert norm2 <= (n0*bound)**2*size
+                total += 1
+    return total
+
+
+def example():
+    # A finite illustration, with no asymptotic multiplicity assumption.
+    p = 11
+    plane = list(product(range(p), repeat=2))
+    points = set(Random(734).sample(plane, 61))
+    lines = [{(a, y) for y in range(p)} for a in range(p)]
+    for m, c in plane:
+        lines.append({(x, (m*x+c) % p) for x in range(p)})
+    blocks = [frozenset(points & line) for line in lines if len(points & line) >= 2]
+    inspect(points, blocks)
+    edge_order = list(combinations(range(4), 2))
+
+    def realize(mask, chosen):
+        j = len(chosen)
+        if j == 4:
+            return chosen
+        for b in blocks:
+            if any(len(b) == len(c) for c in chosen):
+                continue
+            if any(b & c & d for c, d in combinations(chosen, 2)):
+                continue
+            if any(bool(mask & (1 << edge_order.index((i, j)))) != bool(b & c)
+                   for i, c in enumerate(chosen)):
+                continue
+            sol = realize(mask, chosen + [b])
+            if sol:
+                return sol
+
+    for mask in range(64):
+        sol = realize(mask, [])
+        assert sol and len(set(map(len, sol))) == 4
+        assert max(Counter(x for b in sol for x in b).values()) <= 2
+        assert mask == sum(1 << k for k, (i, j) in enumerate(edge_order) if sol[i] & sol[j])
+    print(f'{len(points)} points, {len(blocks)} blocks, all 64 labelled graphs of order 4')
 
 
 if __name__ == '__main__':
-    audit('audit7.graphs')
+    for n in range(3, 7):
+        counts = [lists_test(range(n), d) for d in designs(n)]
+        print(f'n={n}: {len(counts)} designs, {sum(counts)} nonempty list tests')
+    example()
