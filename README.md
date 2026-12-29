@@ -1,39 +1,22 @@
-# Erdős #128 · What happens at 20 and 21 vertices?
+# Repeated distances in planar four-sets from lattices
 
-[Proof and method](PROOF.md) · [Problem](https://erdosproblemaday.com/problem/128) · [Formal statement](https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/128.lean)
+**aperezlillo · 29 December 2026 · Partial result on Erdős #1087**
 
-**Computer-assisted partial result by aperezlillo, 27 December 2026.** Among triangle-free graphs on 21 vertices, the largest possible minimum edge count induced by ten vertices is **6**. At 20 vertices the known value is **8**. We find just two extremal graphs up to isomorphism, the balanced expansions of the pentagon and the Petersen graph. Every uniform t-fold expansion of a triangle-free graph of order 21 admits a floor half costing at most **6t² + 4t floor(t/2)**, sharp for every positive integer t. We also obtain a deficit bound at order 20. The general conjecture is unresolved by this work.
+The [tracker](https://erdosproblemaday.com/problem/1087), [community database](https://github.com/teorth/erdosproblems/blob/main/data/problems.yaml) and [formal statement](https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/1087.lean) concern the maximum number of unordered four-element subsets of an arbitrary planar set of size $n$ whose six distances include a repetition.
 
-## Reproduction
+[PROOF.md](PROOF.md) determines the coefficient of $n^3\log n$ with remainder $O_{L,K}(n^3)$ for the full intersection of any fixed planar lattice $L$ with dilates of any fixed convex body $K$. Up to similarity of the lattice, only a triangular lattice in a disk attains the largest coefficient in this family, $0.508522414828\ldots$. By padding, the same coefficient gives a lower bound with cubic error for the unrestricted maximum. The proof treats adjacent and disjoint equal-length edges separately and controls multiple witnesses. The error is pointwise in the fixed lattice and body. There is no claim of uniformity for varying lattice shapes or varying windows, or of optimality over arbitrary point sets.
 
-No downloads or libraries are required beyond Python 3.10+ and a C++17 compiler supporting GCC/Clang bit-count builtins. Run the following in this directory on a Unix-like system. A full audit may take several minutes. It explores the graph space from the singleton, without external graph files. The expected files are for comparison only.
+## Context and scope of the contribution
 
-```sh
-sh reproduce.sh
-```
+* Erdős and Purdy, [Some extremal problems in geometry](https://users.renyi.hu/~p_erdos/1971-20.pdf), §4 (1971), introduced the problem. The order $n^3\log n$ as a lower bound from grids is classical.
+* Despite the database's open label, Howe, Huffman, Kohlmeyer and Kruer [report a Lean proof of the planar exponent](https://github.com/Ghuffy1/erdos-1087) and identify the logarithmic factor as unresolved. We have not independently built their project. See also the tracker's [earlier upper bound by Wan](https://erdosproblemaday.com/submission/uhearb) and [Seijo's 28 December contribution in dimensions at least three](https://erdosproblemaday.com/submission/ofhqn0). Our question concerns the finer planar asymptotic within a specified family.
+* Lu and Meng, [Asymptotic estimate on the distance energy of lattices](https://doi.org/10.55016/ojs/cdm.v20i2.76744) (2025), especially Theorem 5.4 and the appendix, already establish hexagonal optimality for **mean** second distance energy and treat the true second energy of the square lattice in a disk. Their arithmetic optimization is a close precedent. Section 7 explains a different coefficient for their square-lattice disk statistic and gives a separate derivation. Wu, [Counting the number of isosceles triangles in rectangular regular grids](https://arxiv.org/abs/1605.00180) (2017), studies rectangular grid recurrences.
+* We use the [Brascamp–Lieb–Luttinger rearrangement theorem](https://doi.org/10.1016/0022-1236(74)90013-5) (1974), including its three-factor case. For uniqueness we use [Burchard's equality theorem](https://www.math.utoronto.ca/almut/preprints/riesz.pdf).
 
-For a quick check using the 33 stored representatives at order 20, run:
+The proposed contribution is a common rotation count that handles the two actual finite-window statistics simultaneously, giving the leading term for distinct four-sets and optimizing both lattice and window. We did not find this joint statement in the surveyed sources. This search does not certify priority.
 
-```sh
-python3 -I check.py
-python3 -I witness.py
-c++ -O3 -std=c++17 extension.cpp -o extension
-./extension < audit6.graphs
-```
+## Reproduction and limits
 
-The quick check is conditional on completeness of the stored lists. Run the full generation for that part.
+Run `python3 check.py` with Python 3.9 or later and assertions enabled. No packages, network access or paid APIs are required. The script compares the arithmetic means against exhaustive residue counts for 68 forms, verifies 2,802 rotation indices by counting images of matrices modulo the norm, and checks witness multiplicities by exhaustive four-set enumeration for two small disks. The exact counts of degenerate subsets are 4,897 among 21 square-lattice points and 24,253 among 31 triangular-lattice points. It also checks the two disk integrals by midpoint quadrature. These finite checks cannot prove the asymptotic statement.
 
-| File | Meaning |
-| --- | --- |
-| census.cpp | Generate and deduplicate eligible maximal triangle-free graphs. AUDIT adds direct checks of extensions, retained subsets and maximality. |
-| audit6.txt, audit7.txt | Order and number of survivors for the two exclusion thresholds. |
-| audit6.graphs, audit7.graphs | Final small layers from order 19 onward. Order followed by decimal adjacency masks, bit i for vertex i, starting at 0. |
-| extension.cpp, extension.txt | Independently test every possible neighbourhood of the added vertex for every retained order-20 parent. Columns give parent index, ten-set minimum, count of nine-sets costing at most six, count of ten-sets costing seven, and neighbourhood count. |
-| check.py, checks.txt | Quotient, edge count, minimum, minimizer count, set of positive edge frequencies and number of missing edges from their union. |
-| witness.py, witness.txt | Number of ten-sets, minimum, minimizer count and minimum doubled cost when another vertex is selected at half weight in the order-21 example. |
-
-The full census command takes the last order, subset size, cutoff and an optional argument requesting the graph dump. Each surviving graph has every subset of that size strictly above the cutoff. The tagged layers in the output end at the first zero. The generation strategy is related to maximal triangle-free expansion methods such as [Brinkmann, Goedgebeur and Schlage-Puchta](https://arxiv.org/abs/1208.0501). The sparse-set pruning idea was already used by [qper74](https://github.com/qper74/erdos-128-sparse-halves/blob/dc4c689fb9a9efa390d7d7d37356c3515521cbc4/problems/erdos-128/census.md). This implementation uses minimum-degree deletion, exact adjacency checks and its own isomorphism filter.
-
-## Scope of review
-
-OpenAI Codex (GPT-6 family, exact build unavailable) wrote the proof, code and documentation and ran the computations. Separate agent contexts checked literature and reviewed the algorithm and mathematical argument. One reviewer contributed the direct subset and extension audit. Another supplied the elementary half-mass argument. The account holder directed the project. No independent human verification, publication priority or Lean formalization is claimed.
+OpenAI Codex agents selected the problem, developed and wrote the argument and prepared the Python checks under human direction. No human mathematical review or formal verification of this note is claimed.
