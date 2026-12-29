@@ -1,84 +1,73 @@
-"""Audit the order-20 classification. Uses no external graph packages or stored labels."""
-import itertools
-from collections import Counter
-from pathlib import Path
+"""Finite local tests for the clique partition criterion. Python 3.10+."""
+from itertools import combinations as choose
 
+def bits(mask):
+    while mask:
+        bit = mask & -mask
+        yield bit
+        mask ^= bit
 
-def require(condition):
-    if not condition:
-        raise ValueError('verification failed')
+def classify(n):
+    edges = list(choose(range(n), 2))
+    loc = {e: 1 << i for i,e in enumerate(edges)}
+    top = (1 << len(edges)) - 1
+    triples = [sum(loc[e] for e in choose(t, 2)) for t in choose(range(n), 3)]
+    p = [0] * (top + 1)
+    c = [0] * (top + 1)
+    for r in range(1, top+1):
+        inside = [t for t in triples if r & t == t]
+        if inside:
+            p[r] = 1 + max(p[r ^ t] for t in inside)
+            c[r] = 1 + min(c[r ^ b] for b in bits(inside[0]))
+    good = bytearray(top + 1)
 
+    def test(w, a, d):
+        s = w
+        while True:
+            f = s
+            for b in bits(w ^ s):
+                if not good[s | b]:
+                    f |= b
+            good[s] = d * (f.bit_count() + c[top ^ f]) <= 2 * d * p[top ^ s] + a * s.bit_count()
+            if s == 0:
+                return good[0] and (d == 3 or all(good[b] for b in bits(w)))
+            s = (s - 1) & w
 
-def identify(g):
-    # Quotient by equal open neighbourhoods. Recognise Petersen as KG(5,2).
-    blocks = list(dict.fromkeys(g))
-    size = len(blocks)
-    require(size in (5,10) and all(g.count(v) == 20//size for v in blocks))
-    adj = [{j for j,y in enumerate(blocks) if (x >> g.index(y)) & 1} for x in blocks]
-    if size == 5:
-        model = [{(i-1)%5, (i+1)%5} for i in range(5)]
-    else:
-        pairs = list(map(set,itertools.combinations(range(5), 2)))
-        model = [{j for j,y in enumerate(pairs) if x.isdisjoint(y)} for x in pairs]
-
-    def match(mapping):
-        u = len(mapping)
-        if u == size:
-            return True
-        for v in range(size):
-            if v not in mapping and all((j in adj[u]) == (w in model[v])
-                                        for j,w in enumerate(mapping)):
-                if match(mapping+[v]):
+    def allowed(w, d):
+        size = w.bit_count()
+        deg = [0] * n
+        for b in bits(w):
+            i, j = edges[b.bit_length()-1]
+            deg[i] += 1
+            deg[j] += 1
+        high = max(deg)
+        if d == 2:
+            return n >= 4 and size <= {4: 3, 5: 4, 6: 6}[n] and high <= n-2
+        if n <= 4:
+            return size <= n-1
+        # A K_{2,3} in order 5 or a K_{3,3} in order 6 is spanning.
+        def complete_crossing():
+            for side in choose(range(n), n-3):
+                if all(w & loc[e] for e in edges if (e[0] in side) != (e[1] in side)):
                     return True
-        return False
+            return False
+        if n == 5:
+            return high <= 3 and not complete_crossing()
+        if n == 6:
+            return (size <= 7 and high <= 4) or (high <= 3 and not complete_crossing())
+        raise ValueError(n)
 
-    require(match([]))
-    return 'C5' if size == 5 else 'Petersen'
-
-
-def inspect(g,k):
-    n = len(g)
-    vertices = range(n)
-    require(all(0 <= g[i] < 1<<n and not (g[i]>>i)&1 for i in vertices))
-    edges=set()
-    for i,j in itertools.combinations(vertices,2):
-        adjacent = (g[i]>>j)&1
-        require(adjacent == (g[j]>>i)&1)
-        require(bool(adjacent) != bool(g[i]&g[j]))
-        if adjacent:
-            edges.add((i,j))
-    best = n*n
-    freq = Counter()
-    coverage = Counter()
-    for part in itertools.combinations(vertices,k):
-        mask = sum(1<<j for j in part)
-        cost = sum((g[j]&mask).bit_count() for j in part)//2
-        freq[cost] += 1
-        if cost <= best:
-            if cost < best:
-                best = cost
-                coverage.clear()
-            inside = edges.intersection(itertools.combinations(part,2))
-            require(len(inside)==cost)
-            coverage.update(inside)
-    return len(edges),best,freq[best],set(coverage.values()),len(edges-coverage.keys())
-
-
-def audit(path):
-    found = {}
-    for line in Path(path).read_text().splitlines():
-        n,data = line.split()
-        if int(n)!=20:
+    for a,d in [(2,3), (1,2)]:
+        if n == 3 and d == 2:
             continue
-        g = list(map(int,data.split(',')))
-        require(len(g)==20)
-        name = identify(g)
-        require(name not in found)
-        found[name] = inspect(g,10)
-    require(found == {'Petersen': (60,8,540,{72},0), 'C5': (80,8,60,{6},0)})
-    for name in sorted(found):
-        print(name,found[name])
-
+        count = 0
+        for w in range(top+1):
+            if allowed(w,d):
+                if not test(w,a,d):
+                    raise AssertionError((n,a,d,w))
+                count += 1
+        print(f'K{n}, {a}/{d}: {count} labelled patterns passed')
 
 if __name__ == '__main__':
-    audit('audit7.graphs')
+    for n in range(3,7):
+        classify(n)

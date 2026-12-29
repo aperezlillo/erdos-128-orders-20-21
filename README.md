@@ -1,39 +1,28 @@
-# Erdős #128 · What happens at 20 and 21 vertices?
+# Erdős #167 · A local extension criterion for Tuza's conjecture
 
-[Proof and method](PROOF.md) · [Problem](https://erdosproblemaday.com/problem/128) · [Formal statement](https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/128.lean)
+[Proof](PROOF.md) · [Finite verification](check.py) · 29 December 2026
 
-**Computer-assisted partial result by aperezlillo, 27 December 2026.** Among triangle-free graphs on 21 vertices, the largest possible minimum edge count induced by ten vertices is **6**. At 20 vertices the known value is **8**. We find just two extremal graphs up to isomorphism, the balanced expansions of the pentagon and the Petersen graph. Every uniform t-fold expansion of a triangle-free graph of order 21 admits a floor half costing at most **6t² + 4t floor(t/2)**, sharp for every positive integer t. We also obtain a deficit bound at order 20. The general conjecture is unresolved by this work.
+**Partial result.** A state recurrence for edge partitions into cliques gives sufficient conditions on which edges can participate in external triangles. The two tables apply to graphs of unrestricted size. The second includes a quantitative saving. The Steiner triple system example (including affine spaces over the field of order three) and its quadratic saving also have a proof independent of the program.
 
-## Reproduction
+## Reproduce
 
-No downloads or libraries are required beyond Python 3.10+ and a C++17 compiler supporting GCC/Clang bit-count builtins. Run the following in this directory on a Unix-like system. A full audit may take several minutes. It explores the graph space from the singleton, without external graph files. The expected files are for comparison only.
+Run `python3 check.py` with Python 3.10 or later. No dependencies or network are needed. The exhaustive checks pass for the following counts of labelled exposure patterns.
 
-```sh
-sh reproduce.sh
-```
+| Clique | First table | Second table |
+|---|---:|---:|
+| K3 | 7 | — |
+| K4 | 42 | 38 |
+| K5 | 728 | 381 |
+| K6 | 17,098 | 9,883 |
 
-For a quick check using the 33 stored representatives at order 20, run:
+These are checks of bounded local states. The proof in arbitrary graph order comes from the extension lemma. There is no claim of Lean verification. A first approach of covering all exposed edges within each local budget already fails for a K4 with an exposed triangle. Even the extension test can fail on a fully exposed triangle block. The next question is whether nonuniform weights can handle additional exposure patterns.
 
-```sh
-python3 -I check.py
-python3 -I witness.py
-c++ -O3 -std=c++17 extension.cpp -o extension
-./extension < audit6.graphs
-```
+## Scope and related work
 
-The quick check is conditional on completeness of the stored lists. Run the full generation for that part.
+- [Problem and recent submissions](https://erdosproblemaday.com/problem/167), [board](https://erdosproblemaday.com/board), [community database](https://github.com/teorth/erdosproblems/blob/main/data/problems.yaml), [formal statement](https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/167.lean). The universal question is open in the consulted catalogue.
+- [Puleo, Tuza's Conjecture for Graphs of Maximum Average Degree Less Than 7](https://arxiv.org/abs/1308.2211) uses reducible sets. Here the interactions between blocks persist during a greedy packing. In the example the minimum degree itself can be arbitrarily large.
+- [Tuza's Conjecture for Line Graphs](https://aixiv.online/abs/2610.02209) also separates triangles internal and external to cliques, and uses an Euler-tour colouring in a root graph. The present test allows many cliques through a vertex. For at least three copies the example contains an induced claw at a line vertex, with one neighbor in each of three copies, so is outside the line graph class.
+- The [December 28 tracker entries](https://erdosproblemaday.com/problem/167) discuss cographs and constructions from triangle-free graphs by disjoint unions and joins. The example is connected and contains triangles. Its complement is connected as all points in distinct copies are adjacent there and each line vertex has neighbors off the line. Thus it cannot come from that construction.
+- [A third of the way from 3 to 2](https://arxiv.org/abs/2612.12882) concerns the general multiplicative bound. This note does not improve the general bound. No claim of exhaustive bibliographic coverage or priority is made.
 
-| File | Meaning |
-| --- | --- |
-| census.cpp | Generate and deduplicate eligible maximal triangle-free graphs. AUDIT adds direct checks of extensions, retained subsets and maximality. |
-| audit6.txt, audit7.txt | Order and number of survivors for the two exclusion thresholds. |
-| audit6.graphs, audit7.graphs | Final small layers from order 19 onward. Order followed by decimal adjacency masks, bit i for vertex i, starting at 0. |
-| extension.cpp, extension.txt | Independently test every possible neighbourhood of the added vertex for every retained order-20 parent. Columns give parent index, ten-set minimum, count of nine-sets costing at most six, count of ten-sets costing seven, and neighbourhood count. |
-| check.py, checks.txt | Quotient, edge count, minimum, minimizer count, set of positive edge frequencies and number of missing edges from their union. |
-| witness.py, witness.txt | Number of ten-sets, minimum, minimizer count and minimum doubled cost when another vertex is selected at half weight in the order-21 example. |
-
-The full census command takes the last order, subset size, cutoff and an optional argument requesting the graph dump. Each surviving graph has every subset of that size strictly above the cutoff. The tagged layers in the output end at the first zero. The generation strategy is related to maximal triangle-free expansion methods such as [Brinkmann, Goedgebeur and Schlage-Puchta](https://arxiv.org/abs/1208.0501). The sparse-set pruning idea was already used by [qper74](https://github.com/qper74/erdos-128-sparse-halves/blob/dc4c689fb9a9efa390d7d7d37356c3515521cbc4/problems/erdos-128/census.md). This implementation uses minimum-degree deletion, exact adjacency checks and its own isomorphism filter.
-
-## Scope of review
-
-OpenAI Codex (GPT-6 family, exact build unavailable) wrote the proof, code and documentation and ran the computations. Separate agent contexts checked literature and reviewed the algorithm and mathematical argument. One reviewer contributed the direct subset and extension audit. Another supplied the elementary half-mass argument. The account holder directed the project. No independent human verification, publication priority or Lean formalization is claimed.
+Prepared using OpenAI Codex for research, mathematical argument, writing and computation under the project direction of aperezlillo. No human proof certification is claimed.
