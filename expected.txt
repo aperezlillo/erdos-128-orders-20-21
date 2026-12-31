@@ -1,0 +1,14 @@
+triangles through 0: 0, graphs: 0, survivors: 0
+triangles through 0: 1, graphs: 288, survivors: 0
+triangles through 0: 2, graphs: 384, survivors: 0
+Construction: 274 + 252 per plane + 24 per extra point
+L d H lists least-margin
+19 25 243 284 84
+21 29 305 617 316
+22 29 334 423 480
+24 33 424 1259 460
+24 35 347 423 3338
+24 37 270 187 6150
+24 39 194 75 8856
+24 41 117 14 11044
+24 43 40 3 15740
