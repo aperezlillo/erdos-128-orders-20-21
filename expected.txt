@@ -1,0 +1,16 @@
+Small orders and auxiliary constants passed
+Types 1001 leaves 189 comparisons 189189
+Maximum bound 1292626326519/800000000000 strictly below 8483/5250
+PASS
+81975 exact checks of swaps and the square relation
+lambda=0+sqrt(2), n=196, T=649, ranks 4 and 10, h=14.356729
+lambda=1+sqrt(2), n=324, T=1601, ranks 4 and 10, h=15.943721
+lambda=0+sqrt(3), n=484, T=2727, ranks 4 and 10, h=19.370547
+lambda=0+sqrt(5), n=484, T=1707, ranks 4 and 10, h=29.624598
+121 translates of an irreducible conic sample checked
+PASS
+352716 ordered cut representatives covered uniquely under tie rule
+189 leaves, 189189 comparisons, ordered volume 1/3628800
+maximum 1292626326519/800000000000 at leaf 88
+target 8483/5250, strict margin 447143101/16800000000000
+minimum pointwise slack 139957/175000000000 at leaf 189, grid indices (0, 0, 0, 0)

@@ -1,75 +1,144 @@
-# The order-21 maximum and the order-20 equality cases for Erdős #128
+# The sharp leading term on four supporting lines and a uniform gap for irrational cross ratios
 
-**aperezlillo · 27 December 2026 · Computer-assisted partial result**
+**aperezlillo · 31 December 2026 · Partial result on [Erdős #669](https://erdosproblemaday.com/problem/669)**
 
-Let s(G) denote the minimum edge count induced by exactly ten vertices of a finite simple graph G. At both orders 20 and 21 this is the floor half. We propose the following two results for triangle-free graphs.
+Take $n$ distinct points supported on four parallel lines in the real plane. Rotate so these lines have equations $x=u_i$ with $u_1<u_2<u_3<u_4$. Count by $T$ the transversals that meet all four in selected points. Put
+$$
+ \eta=\frac{(u_3-u_2)(u_4-u_1)}{(u_3-u_1)(u_4-u_2)},\qquad b=\frac{499}{500},\qquad b_*=\frac{999}{1000}.
+$$
 
-1. At order 21 the maximum of s(G) is **6**.
-2. At order 20 the maximum is **8**. Up to isomorphism the only graphs attaining 8 are the balanced blow-up of the five-cycle with four vertices per class and the balanced blow-up of the Petersen graph with two per class.
+**Theorem.** For arbitrary offsets and heights,
+$$
+ T\le n^2/28+6.
+$$
+If $\eta$ is irrational, then $T\le b_* n^2/28+6$.
 
-The value 8 at order 20 was already known. The [qper74 census](https://github.com/qper74/erdos-128-sparse-halves/blob/dc4c689fb9a9efa390d7d7d37356c3515521cbc4/problems/erdos-128/census.md) gives the bound through order 25, including s(G) ≤ 8 at order 21, and describes the order-21 example used below in connection with **eleven** vertices. The proposed contributions concern the sharp value at 21 and the exhaustive equality classification at 20. No priority claim is made. Neither the files nor the correctness of that census are needed for these two results.
+In consequence the maximum for four parallel supports divided by $n^2$ tends to $1/28$, for either exactly four or at least four selected points on a counted line. Only the four supports can give additional lines. The theorem does not determine the unrestricted orchard limit, and the factor $b_*$ is not asserted optimal. Section 5 extends the asymptotic conclusion to the union of four arbitrary lines using the known four-pencil bound of Roche-Newton and Warren.
 
-## Reduction to maximal graphs
+We use two preceding notes.
 
-Fix b = 6 or 7. Call a graph eligible if every ten vertices induce at least b+1 edges. This property holds vacuously below order ten and is preserved under induced restriction and edge addition. Every triangle-free graph can be completed to a maximal triangle-free graph on its own vertex set. In a triangle-free graph, maximality is equivalent to each nonedge having a common neighbour. We generate exactly the eligible maximal triangle-free graphs up to isomorphism, starting from the singleton.
+* [A, the two-chain inequality](https://github.com/aperezlillo/erdos-128-orders-20-21/blob/e62d5939227daf35f49d4a00ccd8c61d92a34ba9/PROOF.md)
+* [B, the splitting argument](https://github.com/aperezlillo/erdos-128-orders-20-21/blob/f8af7fd65f8b109a41343999d317d6cf7539286d/PROOF.md)
 
-Take such a graph F of order n+1 and let z be a minimum-degree vertex of degree d. Its neighbourhood S is independent. Complete F−z to a maximal triangle-free graph H. Every original nonedge outside the pairs internal to S retains a common neighbour, so completion adds edges only inside S. Thus H is eligible and has an isomorphic representative in the preceding layer by induction.
+[B] proves the first inequality when $\eta$ is not an algebraic integer, hence for every rational $\eta$ in $(0,1)$, and gives the matching asymptotic construction at $\eta=1/2$ in §4. In this note we handle **every irrational** $\eta$, including all the exceptional values left by [B]. The new ingredients are a second field embedding, a trace estimate and a finite certificate on reciprocal degrees.
 
-Conversely, try S of size d in H, erase the edges inside S and add z adjacent precisely to S. The result is triangle-free. For maximality, S must dominate all vertices outside S and every nonadjacent pair across S and its complement must have a common neighbour outside S. These checks suffice. Nonedges within S share z. Nonedges entirely outside S preserve all common neighbours. The degree of i in S becomes deg_H(i)+1−deg_{H[S]}(i). Outside S it stays unchanged. We require every resulting degree to be at least d, so d ≤ δ(H)+1 and any vertex of degree below d is forced into S. Forced vertices have degree d−1 and hence cannot be adjacent in H. This proves completeness of the inverse step.
+## 1. Size bounds
 
-## Search and audits
+As in [B, §1], interpolate between the first and third supports. Rescale their heights by the positive coefficients for the second support and rescale the fourth height so the coefficient of the first variable is one. The transversals become solutions in four level sets $X,Y,Z,W$ of
+$$
+ z=x+y,\quad w=x-\lambda y,\qquad
+ \lambda=\eta/(1-\eta).
+$$
+A solution uses one vertex from each class. Any two vertices in different classes determine at most one solution. Both $(X,Y)$ and $(Z,W)$ can index the array of [A], since the inverse expressions are $x=\eta z+(1-\eta)w$, $y=(1-\eta)(z-w)$.
 
-The generator in census.cpp branches over the first available member of S in the closed neighbourhood of an undominated vertex. Once domination holds, it uses all available vertices as choices. Excluding earlier choices in later branches is valid because each solution has a first such member. The degree tests on partial S only get stricter when S grows. In audit mode every parent's resulting list of sets S is compared with a direct scan of all nonempty subsets, testing the completed child's degree and maximality from scratch.
+Let $A,B$ be the sizes of one such pair of classes, $2t=n-A-B$, $P=A+B$, $R=\sqrt{A^2+B^2}$. Empty classes are trivial. We use the universal estimate
+$$
+ T\le \frac{2-\sqrt2}{16}n^2+1+\sqrt2 . \tag{1}
+$$
+Indeed suppose $A\ge B$. By the row bound $T\le Bt$, and by [A, (2)]
+$$
+ T\le(P-R)t+E,\qquad E=\frac{R+A}{2B}+\frac{R+B}{2A}=\frac R{P-R}.
+$$
+Put $E_0=1+\sqrt2$. Take the latter bound with weight $E_0/E\le1$ and the former with the remaining weight. The coefficient of $t$ is
+$$
+ P-R+(1-E_0/E)(R-A)\le P-P/\sqrt2 ,
+$$
+since $1-E_0/E=E_0(\sqrt2 R-P)/R$ and $R-A\le (1-1/\sqrt2)R$. Now $2Pt\le n^2/4$, proving (1).
 
-A child fails eligibility if a ten-set costs at most b. The test branches on including or excluding a vertex. The cheapest remaining individual costs into the already chosen set give a lower bound since all additional edges are nonnegative. Every successful rejection supplies a ten-set counted directly, or reuses a saved ten-set after recounting it. Audit mode also checks every ten-set of each retained graph. Integer signature collisions cannot remove distinct graphs. A graph is discarded as a duplicate only after a complete bijection preserving adjacency. Vertex signatures refine degrees by three rounds of unordered neighbour sums. Skipping an unused identical-neighbourhood twin is valid since swapping those two twins is an automorphism.
+Suppose the irrational assertion fails for the smallest $n$. For integers $0\le n\le63$, the floor of (1)'s right side is at most $b n^2/28+6$ by the rational check in [verify.py](verify.py). Thus $n\ge64$. All degrees $d_v$ (numbers of incident solutions) satisfy
+$$
+ d_v>b_*(2n-1)/28,\qquad d_v\le(n-1)/3.
+$$
+The first bound follows by deleting $v$, the second by uniqueness for pairs. For the argument below we need $d_v\ge bn/14$. For $n\ge500$ this is immediate. For $n\le500$ we have $14d_v>n-1$, so $14d_v\ge n$ by integrality. The two slightly different constants allow this rounding.
 
-The key final layer counts are:
+Every class has size greater than $37n/200$. To see this take its size as $A$ and the opposite size as $B$, in either order. If the larger size is at least three times the smaller $q$, then $T\le qt\le q(n-4q)/2\le n^2/32$, impossible. Otherwise $E\le A/B+B/A+1/2<4$ as in [B, §2]. By $R\ge(3A+4B)/5$ we get
+$$
+ T\le (2A+B)(n-A-B)/10+4\le(n+A)^2/40+4 .
+$$
+For $A\le37n/200$ this is less than $bn^2/28+6$, as required.
 
-| Order | All ten-sets cost ≥ 7 | All ten-sets cost ≥ 8 |
-|---:|---:|---:|
-| 16 | 14,056 | 8,808 |
-| 17 | 50,312 | 15,101 |
-| 18 | 102,774 | 2,060 |
-| 19 | 19,379 | 2 |
-| 20 | 33 | 2 |
-| 21 | 0 | 0 |
+## 2. A lower bound on a sum of reciprocal degrees
 
-An empty first column at 21 proves the upper bound 6. The two representatives in the second column at 20 prove the maximal-graph part of the classification after the following checks.
+The parameter $\lambda$ is irrational. By the [two-embedding lemma](LOWER.md) the hypotheses just proved imply
+$$
+ h+6=\sum_{\text{solutions }e}\sum_{\{v,w\}\subset e}\frac1{d_v d_w}\ge\frac{34}3 . \tag{2}
+$$
+In brief the two embeddings give sixteen orthonormalized functions in four classes. The linear ones span at most four dimensions and the whole family at most ten. A conic exclusion ensures no lost dimensions within any one class.
 
-## Sharpness and rigidity
+Set $x_v=bn/(14d_v)$, reusing $x$ for a weight. The degree estimates imply $1/5\le x_v\le1$. Give each solution mass $28/(bn^2)$ and denote the resulting measure by $\mu$, not normalized to one. For the four numbers on a solution write $S(x)=\sum x_i$, $H(x)=\sum_{i<j}x_i x_j$. We have
+$$
+ \int 1\,d\mu\ge1,\qquad
+ \int S(x)\,d\mu=2,\qquad
+ \int H(x)\,d\mu=(b/7)(h+6)\ge34b/21 . \tag{3}
+$$
+The second equality follows by counting each vertex $d_v$ times.
 
-At order 21 start with five independent triples U_i in a cycle, joining consecutive triples completely. Add five independent shadows w_i, each joined to all of U_{i−1} and U_{i+1}, and one apex joined to all shadows. These are all edges. This is a blow-up of the triangle-free Mycielski graph of the pentagon. The independent program witness.py constructs it and checks all 352,716 ten-sets. The minimum is 6, attained 45 times.
+## 3. Random thresholds
 
-At order 20 the two final graphs in audit7.graphs have 60 and 80 edges. The program check.py groups equal open neighbourhoods and finds explicit isomorphisms of the quotients with the Petersen graph (disjointness of two-subsets of a five-set) and the pentagon, respectively. It directly enumerates all 184,756 ten-sets in each graph. The Petersen blow-up has 540 minimum sets of cost 8 and each edge occurs in 72 of them. The pentagon blow-up has 60 minimum sets of cost 8 and each edge occurs in 6 of them. Thus removing even one edge drops the minimum to at most 7. Every extremal triangle-free graph has a maximal completion in this list, so no proper spanning subgraph can be extremal.
+Round each vertex weight to one of the two neighboring grid values $y_i=(5+2i)/25$ for $0\le i\le10$, keeping its expectation unchanged. Use independent choices for distinct vertices and keep exact grid values fixed. Write $\nu$ for the expected measure of sorted rounded quadruples. By independence and multilinearity (3) still holds with $\nu$ and the rounded values.
 
-## Consequences for larger graphs
+For each $0\le j<10$ retain vertices rounded to at most $y_j$. Let $p_j$ be the expected fraction retained, so $0\le p_0\le\cdots\le p_9\le1$. For a rounded quadruple let $r_j$ be the number retained and put
+$$
+ P_j=\tfrac12\sum_{y\le y_j} y+
+ \frac{\#\{y=y_j\text{ or }y=y_{j+1}\}}{100},
+ \quad F_j=\frac{499}{513}\mathbf1_{r_j=4},
+ \quad G_j=\frac{499}{5250}\binom{r_j}2 .
+$$
+The sum and count use the four entries with multiplicities. We claim
+$$
+ p_j\le\int P_j\,d\nu,\qquad
+ \int F_j\,d\nu\le p_j^2+\varepsilon,\qquad
+ \int G_j\,d\nu\le p_j^2,\qquad \varepsilon=41/2000 . \tag{4}
+$$
 
-### A sharp bound for every uniform expansion of order 21
+For the first bound, $p_j$ equals the integral against $\mu$ of half the sum of the **original** weights times the respective retention probabilities. Indeed each vertex contributes its probability divided by $n$. Replacing an original weight times its retention probability by the expectation of the corresponding retained rounded weight loses nothing except when the weight lies between $y_j$ and $y_{j+1}$. In that case with retention probability $q$ the loss before halving is $(2/25)q(1-q)\le1/50$, and either rounded value is counted in the correction.
 
-For any real q between 0 and 1/2, select ten vertices at full weight and one other at weight q in a triangle-free graph on 21 vertices. Count each edge by the product of its endpoint weights. There is a selection of cost at most **6 + 4q**. We give a deduction from the order-21 result above, independent of any external census of eleven-sets.
+For the second bound let $N$ be the random number retained. We have $\mathbb E N^2\le n^2p_j^2+n/4$ by independence. The retained solutions form precisely the transversals on the retained levels. Apply (1), using $28(2-\sqrt2)/16<513/500$. The factor $499/513$ cancels this last constant and the $1/b$ in the mass, giving
+$$
+ \int F_j\,d\nu\le p_j^2+\frac1{4n}+
+ \frac{28(1+\sqrt2)}{(513/500)n^2}\le p_j^2+\varepsilon
+$$
+since $n\ge64$.
 
-For any minimum ten-set A, put B = V ∖ A. If every vertex of B sees at least six members of A, then B is independent by pairwise intersection of the neighbourhoods in A, giving a zero-cost selection. Otherwise choose a vertex of B with at most five neighbours in A. If s(G) ≤ 5, use 5 + 5q ≤ 6 + 4q. In the remaining case s(G) = 6 we prove that some ten-set of cost six has an outside vertex with at most four neighbours inside.
+Finally each pair from different classes occurs in at most one solution. If $s_i$ are the four expected class sizes after retention, the expected number of cross-class pairs is $\sum_{i<k}s_i s_k\le3(np_j)^2/8$, again by independence. Multiplying by the mass and $499/5250$ gives the last bound of (4).
 
-Suppose to the contrary that **every** ten-set of cost 6 has each outside vertex adjacent to at least five of its members. Every eleven-set then spans at least nine edges. Indeed, removing a maximum-degree vertex from one with at most eight edges leaves at most six (for seven or eight edges its maximum degree is at least two). Equality at six is impossible since the removed vertex would have degree at most two in the eleven-set. Likewise an eleven-set with exactly nine edges has maximum degree at most two: removing a vertex of degree at least three would leave fewer than six edges or exactly six with a removed vertex of degree three.
+## 4. Exact finite contradiction
 
-Fix A as above. Write the pattern of a vertex in B for its neighbours in A. The endpoints of any edge of B have disjoint patterns of size at least five, so they partition A into two independent five-sets. Group equal patterns together, pairing complementary classes X,Y whenever some edge joins them. Every edge of B runs inside one such pair. Vertices not in an active pair are isolated within B. For a pair X,Y let P be the five vertices in A missed by X. Then X ∪ P is independent, as is Y ∪ (A ∖ P).
+[certificate.json](certificate.json) and [verify.py](verify.py) prove that (3) and (4) are incompatible. We specify the check so it can also be implemented independently.
 
-- No class of an active pair has size at least four. Five would give an independent ten-set. If one class has size four and neither side is larger, take the resulting independent nine-set and one vertex of B outside the pair. It adds at most five edges.
-- Suppose a class X has size three. Another pair is necessary since a lone pair has at most nine edges and attaining nine requires degree three. If two other pairs exist, select one vertex from each on a side seeing at most two members of P. Together with X ∪ P this costs at most four. The same works using two vertices on one side of the only other pair if both its sides have size at least two. Thus there are just two pairs, the other of sizes (p,1) with p ≤ 3. The first must have sizes (3,3). Otherwise there are at most 3·2+3 = 9 edges, with equality forcing degree three. There is an isolated vertex b in B outside both pairs, since 6+p+1 ≤ 10. Take an edge uv from the second pair. Adding u,v to X ∪ P or to Y ∪ (A ∖ P) gives cost exactly 6 in each case, five incidences into the chosen half of A and the edge uv. Thus b sees at least five members of each ten-set. Since b is isolated in B it sees all of A, impossible because A has an edge.
-- Now all active classes have size at most two. There must be at least two pairs of sizes (2,2). With no such pair the edge count is at most two thirds the number of vertices. With only one, the other seven vertices can contribute at most four more edges, again fewer than nine altogether. The remaining three vertices must therefore include a third active pair. Take X ∪ P from the first pair. Add two vertices from the same side of the second pair seeing at most two in P each, and one vertex of the third pair seeing at most two in P. This ten-set has cost at most six, hence exactly six. Each added vertex sees exactly two in P. A vertex opposite the last one in the third pair therefore sees three in P and at most one other member of the ten-set. This contradicts the required five.
+There are $\binom{14}4=1001$ unordered quadruples of grid entries, allowing repetition. On each box $L_j\le p_j\le U_j$ use $p_j^2\le(L_j+U_j)p_j-L_jU_j$ and $p_j^2\le U_j^2$. The following table lists functions $f$ and upper bounds $a$ on $\int f\,d\nu$, indexed from zero for all ten thresholds. These follow from (3)–(4) since $L_j+U_j\ge0$.
 
-In a uniform t-fold blow-up set q = floor(t/2)/t. Take the ten full classes and floor(t/2) members of the partially weighted class. The same choice works in every spanning subgraph, giving at most **6t² + 4t floor(t/2)** edges, strictly below (21t)²/50.
+| Index | $f$ | $a$ |
+|---|---|---|
+| $j$ | $-P_j$ | $-L_j$ |
+| $10+j$ | $F_j-(L_j+U_j)P_j$ | $\varepsilon-L_j U_j$ |
+| $20+j$ | $G_j-(L_j+U_j)P_j$ | $-L_j U_j$ |
+| $30+j$ | $F_j$ | $\varepsilon+U_j^2$ |
+| $40+j$ | $G_j$ | $U_j^2$ |
+| 50 | $-1$ | $-1$ |
+| 51 | $S$ | $2$ (equality) |
 
-The bound is sharp for every positive integer t for the example in witness.py. At a minimum one can move selected mass between any two partial classes until one is empty or full, without increasing the cost, by the concavity argument below. This leaves ten full classes and floor(t/2) vertices in another class. For each fixed ten-set and extra vertex, the normalized cost is affine in q. It is at least 6 at q = 0 and at least 8 at q = 1/2 by the exhaustive minimum of 16 for 2e(T)+|N(x)∩T|. Interpolating gives the matching lower bound 6 + 4q for every such choice.
+Read the certificate in preorder starting with $[0,1]^{10}$. An integer $j$ splits the current interval for $p_j$ at its midpoint. Visit the upper half first, raising every lower endpoint from index $j$ onwards to at least that midpoint. Then visit the lower half, reducing every upper endpoint through index $j$ to at most that midpoint. This covers all ordered vectors, including ties. An object denotes a leaf and specifies multipliers by index, default zero. Divide all entries by $10^8$ and add $10^{-6}$ to multiplier 51. The small adjustment compensates for rounding in the search.
 
-### Rigidity at order 20 and a deficit bound
+The verifier checks that the first 51 multipliers are nonnegative, the last being free. Writing $w_i$ for these numbers, on every leaf it checks exactly
+$$
+ \sum_i w_i f_i(y)\ge H(y)\quad\text{on every type }y,\qquad
+ \sum_i w_i a_i<34b/21 .
+$$
+By integration this contradicts (3). There are 189 leaves and 189,189 pointwise comparisons. The largest certified upper bound is $1292626326519/800000000000<8483/5250$. All comparisons use integers or rational numbers. The floating-point search that suggested the certificate is not needed to verify it. This proves the theorem. $\square$
 
-For a 20-vertex triangle-free template, either an entire ten-class choice costs at most 7t², or the template is one of the two equality cases. In these two cases, if D edges of the full blow-up are missing, averaging over the minimum ten-sets counted above gives at most **8t²−(2/15)D** for Petersen and **8t²−D/10** for the pentagon. Each deleted edge is counted with the frequency of its template edge. The complete lifts attain 8t²: shift selected mass between any two partially selected classes, keeping its sum fixed. The cost is affine or concave quadratic, so one endpoint does not increase cost and leaves at least one fewer partial class. The total 10t forces all final classes to be full or empty.
+## 5. Four arbitrary supporting lines
 
-These conclusions rely on the template hypothesis. The general sparse-half problem remains open in this work.
+**Corollary.** For $n$ points contained in the union of four distinct real lines, with no restriction on the lines or spacing, let $f(n),F(n)$ be the maxima of the numbers of lines through exactly four and at least four of the points, respectively. For all sufficiently large $n$,
+$$
+ \left\lfloor n^2/28+1/2\right\rfloor\le f(n)=F(n)-4\le n^2/28+6.
+$$
+Moreover the four supports of any extremizer are concurrent in the projective plane. On sending their common point to infinity the resulting parallel lines have rational normalized cross ratio.
 
-## Additional cross-checks
+Indeed the lower bound on $f(n)$ follows from the [arithmetic column construction, Theorem 2](https://github.com/aperezlillo/erdos-128-orders-20-21/blob/2ac4cfaf08f3590d2b0a49de7214a24101c850cb/PROOF.md). A counted line other than the supports must contain one distinct point on each, none at a support intersection. If a support contains at most four points, at most $4n$ such lines are possible by pairing with another support. Thus at either maximum all supports contain more than four selected points for large $n$. On this subclass the two counts differ by exactly four.
 
-Starting with the 33 stored parents, extension.cpp independently tries all 2²⁰ neighbourhoods on each. For an old ten-set T, its cost in the child is e(T)−e(T∩S). For a nine-set T augmented by the new vertex the cost is e(T)−e(T∩S)+|T∩S|. The program first looks for a certificate using old ten-sets of cost seven or nine-sets of cost at most six. If this fails it scans all nine- and ten-sets. In all 34,603,008 cases it finds cost at most six, even without requiring minimum degree or maximality of the child. This cross-check assumes the list of parents, whose completeness is addressed by the generation proof.
+If the four supports are not concurrent projectively, dualize, using only points belonging to exactly one support. They give four pencils whose centers are not all collinear. Pad each to $n$ lines if necessary, choosing new lines avoiding all other centers. Each counted nonsupport line gives a distinct four-rich point. By [Roche-Newton and Warren, Theorem 1](https://arxiv.org/abs/1805.09188), the number of such points is $O(n^{11/6})$ uniformly, ruling out extremality for large $n$. One may choose an affine chart retaining all relevant points and centers.
 
-For the order-21 example, the last output of witness.py is the minimum over ten-sets T and outside vertices x of 2e(T)+|N(x)∩T|. It equals 16. This extra computation is not needed for the unweighted result.
+In the concurrent case discard the common point if selected, as it cannot occur on a counted nonsupport line. Take as line at infinity a line through the common point avoiding every remaining selected point and different from all supports. Now the four supports are parallel. The theorem gives the upper bound even if one point was discarded. Its strict leading-coefficient improvement for irrational $\eta$ excludes those offsets at either maximum for large $n$. This proves the corollary. $\square$
+
+The proof, certificate and programs were developed with OpenAI Codex under user direction and reviewed by separate Codex agents. No formal certification, human verification or priority is claimed.
