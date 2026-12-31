@@ -1,0 +1,5 @@
+binary arrays, both orientations 74954
+uniform expansion transitions 150
+compatible pairs of routings 532
+square saturation checks 75
+exceptional residues in the finite scan [6, 14, 22]
