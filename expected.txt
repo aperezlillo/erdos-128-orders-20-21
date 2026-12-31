@@ -1,0 +1,18 @@
+Collision table, prime exclusions and character witnesses passed.
+q=193 |red|=13 |blue|=81 n=36956 M=37149
+  graph N=37148 min-degree=192 edges=3575193
+q=313 |red|=13 |blue|=141 n=97496 M=97809
+  graph N=97808 min-degree=312 edges=15282002
+q=769 |red|=13 |blue|=369 n=590204 M=590973
+q=1129 |red|=13 |blue|=549 n=1272944 M=1274073
+q=1297 |red|=13 |blue|=633 n=1680260 M=1681557
+q=1873 |red|=13 |blue|=921 n=3505316 M=3507189
+q=1993 |red|=13 |blue|=981 n=3969056 M=3971049
+q=2137 |red|=13 |blue|=1053 n=4563560 M=4565697
+q=841 |red|=13 |blue|=405 n=706016 M=706857
+q=2809 |red|=13 |blue|=1389 n=7886264 M=7889073
+q=10201 |red|=13 |blue|=5085 n=104045096 M=104055297
+q=22201 |red|=13 |blue|=11085 n=492851096 M=492873297
+q=29929 |red|=13 |blue|=14949 n=895700144 M=895730073
+Negative control passed at excluded p=241.
+Negative control passed at excluded p=2017.
