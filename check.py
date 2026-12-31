@@ -182,9 +182,12 @@ def main():
         if q <= (841 if args.large else 313):
             N, delta, edges = graph(F, data)
             print(f'  graph N={N} min-degree={delta} edges={edges}')
-    for p in [241,2017]:
+    for p,a,b in [(241,188,25),(2017,1985,1040)]:
         F = Field(p,1)
         config = construction(F)
+        _,h,R,D = config
+        assert a in R and F.inv(a) not in R
+        assert F.mul(h,F.inv(a))==b and b in D
         try:
             verify(F, config)
         except AssertionError:

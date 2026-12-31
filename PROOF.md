@@ -61,7 +61,7 @@ Choose $R,D\subseteq S\setminus\{1\}$ and set $B=S\setminus(D\cup\{1\})$. The we
 * For every $X^2+Y^2=1$ with $Y\ne0$, if $(cX+sY)^2\in D$, then $X^2\in R$.
 * For $a\in R\setminus\{0\}$, either $1/a\in R$ or $h/a\in B$. For $b\in B\setminus\{0\}$, either $1/b\in B$ or $h/b\in R$.
 
-Indeed, $-1$ is a square, so $X^2+Y^2=1$ has $q-1$ solutions by factoring over $F$. Two have $Y=0$ and all other $X$ each occur twice. Thus $w(S\setminus\{1\})=(q-3)/2$. The first check gives $|E_1|+|E_2|=(q-5)/2$. This deletes $2q+3-(q-5)/2=(3q+11)/2$ points from the plane of order $q$, leaving $M-1$.
+Indeed, $-1$ is a square, so $X^2+Y^2=1$ has $q-1$ solutions by factoring over $F$. Two have $Y=0$ and each $X$ occurring among the remaining solutions occurs twice. Thus $w(S\setminus\{1\})=(q-3)/2$. The first check gives $|E_1|+|E_2|=(q-5)/2$. This deletes $2q+3-(q-5)/2=(3q+11)/2$ points from the plane of order $q$, leaving $M-1$.
 
 A survivor off the lines is adjacent to neither pole and loses at most one neighbour from each line. For an absolute point at infinity the two intersections of its polar with the lines coincide at $z$. For a finite absolute point $(X,Y,1)$ off the lines they have parameters $X$ and $cX+sY$. Neither squared parameter equals $1$ because that would put the point on one of the lines. Both belong to $S$ by the orthogonal change of coordinates. The second check ensures that at least one intersection survives. Every absolute point thus loses at most one neighbour.
 
@@ -83,8 +83,7 @@ Since $q\equiv1\bmod24$, both $-1$ and $2$ are squares, $-1$ is a fourth power a
 $$
  \begin{aligned}
  D&=\{h,\ h\pm y/4,\ 8\pm4y,\ -7\pm4y\},\\
- R&=\{0,\ 1/4,\ 3/4\}\ \cup\
-       \{h\pm x(5\pm3y)\}.
+ R&=\{0,\ 1/4,\ 3/4\}\ \cup \{h\pm x(5\pm3y)\}.
  \end{aligned}
 $$
 The pair $h\pm y/4$ comes from $1/4$ by the rule of §2, so both entries lie in $S$. They have product $1/16$, and their inverses are $8\mp4y$. The last pair in $D$ consists of the complements of those inverses and has product one. Thus $D\setminus\{h\}$ is closed under inversion and complement. These six values are distinct. Indeed they form the orbit of $u=h+y/4$ under inversion and complement, whose six maps give $u,1-u,1/u,1/(1-u),1-1/u,1-1/(1-u)$. A nonidentity map fixing $u$ would give $u\in\{1/2,2,-1\}$ or $u^2-u+1=0$, all excluded by $(u-h)^2=3/16$ and $p>11$. This orbit avoids $h$, $0$ and $1$. Thus $D\subset S\setminus\{0,1\}$. The formula for $R$ follows by §2 since
