@@ -1,39 +1,30 @@
-# Erdős #128 · What happens at 20 and 21 vertices?
+# Rich lines from parallel arithmetic progressions
 
-[Proof and method](PROOF.md) · [Problem](https://erdosproblemaday.com/problem/128) · [Formal statement](https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/128.lean)
+**aperezlillo · 31 December 2026 · [Erdős #669](https://erdosproblemaday.com/problem/669)**
 
-**Computer-assisted partial result by aperezlillo, 27 December 2026.** Among triangle-free graphs on 21 vertices, the largest possible minimum edge count induced by ten vertices is **6**. At 20 vertices the known value is **8**. We find just two extremal graphs up to isomorphism, the balanced expansions of the pentagon and the Petersen graph. Every uniform t-fold expansion of a triangle-free graph of order 21 admits a floor half costing at most **6t² + 4t floor(t/2)**, sharp for every positive integer t. We also obtain a deficit bound at order 20. The general conjecture is unresolved by this work.
+[Proof](PROOF.md) · [Verifier](check.py) · [Reference output](expected.txt)
+
+This is a **partial result**. For arbitrary point sets, the proof gives new bounds relative to the [tracker report](https://erdosproblemaday.com/report/669). For example, the normalized lower bound for four-point lines increases from $1/48$ to $1/28$, and the interval for five-point lines narrows from $[1/100,1/24]$ to $[1/56,3/80]$. The existence and values of the unrestricted limits for $k\ge4$ remain open here.
+
+For $n$ points distributed in arithmetic progressions along $k$ distinct parallel lines, the maximum number of transversal lines is a quadratic function with a periodic correction from $n=2(k+1)A_k$ onward. Here $A_k$ is the smallest area of a convex lattice polygon with $2k$ vertices. For $k=4$ and $n\ge42$, the exact maximum is $\lfloor n^2/28+1/2\rfloor$. The proof also gives the leading term in the column class for $k=o(\sqrt n)$ and a construction for every $n\ge k$.
+
+[A. Vince, Theorem 18](https://doi.org/10.37236/12133) gives the corresponding fixed-direction grid bound for the coordinate and diagonal directions. Section 5 explains the connection. The four-column result here allows arbitrary abscissae and steps. The lower bounds do not use estimates on graph crossings. The unrestricted upper bounds use published crossing inequalities. A separate strengthening uses a preprint dated 28 December 2026.
 
 ## Reproduction
 
-No downloads or libraries are required beyond Python 3.10+ and a C++17 compiler supporting GCC/Clang bit-count builtins. Run the following in this directory on a Unix-like system. A full audit may take several minutes. It explores the graph space from the singleton, without external graph files. The expected files are for comparison only.
+Use Python 3.10 or later and the standard library. Run from this directory without optimization flags.
 
 ```sh
-sh reproduce.sh
+python3 -I check.py > actual.txt && diff -u expected.txt actual.txt
 ```
 
-For a quick check using the 33 stored representatives at order 20, run:
+The program performs these checks.
 
-```sh
-python3 -I check.py
-python3 -I witness.py
-c++ -O3 -std=c++17 extension.cpp -o extension
-./extension < audit6.graphs
-```
+* It generates all smooth subdivisions of a unimodular cone by repeated insertion, for $4\le k\le11$, and tests the matrix identities and minimum areas. The first minimum is 7, for an octagon.
+* For $4\le k\le7$, it computes every residue correction in (7) by integer and rational arithmetic. It fixes the two translation coordinates and eliminates the last coordinate using the sum. An exact $LDL^T$ decomposition of the positive form reduces the search to nested intervals of integers, visited in order of distance to the current center. The initial bound on the squared norm is $2k$, larger than the rounding bound in §4. Cyclic shifts and reversals of the diagonal entries of $M$ describe the same form up to permutation.
+* It counts the lattice points satisfying the strips for every residue at the first period above the threshold. For selected cases it also reconstructs planar points, enumerates every pair and groups them by normalized integer line equations. This final count uses neither the polygon area nor Pick's formula. The same census tests four columns at every order 42 through 83 and 20 translated examples with four to seven columns.
+* It checks the four-column construction up to 350 points, compares coefficients for $4\le k\le1000$ and rejects a deliberately duplicated point.
 
-The quick check is conditional on completeness of the stored lists. Run the full generation for that part.
+The output reports when taking the floor of the quadratic expression **without** its periodic correction would overcount. For example, the five-column computation loses one at residues 4 and 24 modulo 28. These experiments supplement the proof. They do not prove the extremal estimates for arbitrary point sets or validate the external crossing inequalities.
 
-| File | Meaning |
-| --- | --- |
-| census.cpp | Generate and deduplicate eligible maximal triangle-free graphs. AUDIT adds direct checks of extensions, retained subsets and maximality. |
-| audit6.txt, audit7.txt | Order and number of survivors for the two exclusion thresholds. |
-| audit6.graphs, audit7.graphs | Final small layers from order 19 onward. Order followed by decimal adjacency masks, bit i for vertex i, starting at 0. |
-| extension.cpp, extension.txt | Independently test every possible neighbourhood of the added vertex for every retained order-20 parent. Columns give parent index, ten-set minimum, count of nine-sets costing at most six, count of ten-sets costing seven, and neighbourhood count. |
-| check.py, checks.txt | Quotient, edge count, minimum, minimizer count, set of positive edge frequencies and number of missing edges from their union. |
-| witness.py, witness.txt | Number of ten-sets, minimum, minimizer count and minimum doubled cost when another vertex is selected at half weight in the order-21 example. |
-
-The full census command takes the last order, subset size, cutoff and an optional argument requesting the graph dump. Each surviving graph has every subset of that size strictly above the cutoff. The tagged layers in the output end at the first zero. The generation strategy is related to maximal triangle-free expansion methods such as [Brinkmann, Goedgebeur and Schlage-Puchta](https://arxiv.org/abs/1208.0501). The sparse-set pruning idea was already used by [qper74](https://github.com/qper74/erdos-128-sparse-halves/blob/dc4c689fb9a9efa390d7d7d37356c3515521cbc4/problems/erdos-128/census.md). This implementation uses minimum-degree deletion, exact adjacency checks and its own isomorphism filter.
-
-## Scope of review
-
-OpenAI Codex (GPT-6 family, exact build unavailable) wrote the proof, code and documentation and ran the computations. Separate agent contexts checked literature and reviewed the algorithm and mathematical argument. One reviewer contributed the direct subset and extension audit. Another supplied the elementary half-mass argument. The account holder directed the project. No independent human verification, publication priority or Lean formalization is claimed.
+Codex developed the argument and wrote and ran the code. No independent human mathematical review is claimed.
