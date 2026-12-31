@@ -9,4 +9,12 @@ pairs before saturation [(5, 2, 9, 30), (5, 3, 9, 29)]
 dimension H margins 37 113 [7178, 5484, 4800, 5160, 6564]
 dimension H margins 39 35 [12806, 12695]
 150 constructions verified for odd d = 3 through 101
+d=35 z, N, main and large support margins 0 342 2348 None
+d=35 z, N, main and large support margins 1 353 2651 None
+d=35 z, N, main and large support margins 2 364 2694 None
+d=35 z, N, main and large support margins 3 376 2502 None
+d=35 z, N, main and large support margins 4 387 2022 None
+d=35 z, N, main and large support margins 5 398 1282 None
+d=35 z, N, main and large support margins 6 409 282 14
+d=35 z, N, main and large support margins 7 421 140 25
 PASS

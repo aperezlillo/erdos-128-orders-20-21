@@ -4,7 +4,7 @@
 
 Write $E_d(n)$ for the minimum number of unordered pairs at distance other than one among $n$ distinct points in $\mathbb R^d$. Thus the unit-distance maximum is $\binom n2-E_d(n)$.
 
-**Theorem.** For odd $d\ge37$,
+**Theorem.** For odd $d\ge35$,
 $$
  E_d(n)\ge23n-150d+80,\qquad
  E_d(12d-8)=126d-104,\qquad E_d(12d-7)=126d-80.
@@ -150,12 +150,32 @@ At the end we have $6d-4$ paired directions with $30d-25$ edges. Any two directi
 
 ## 6. Unrestricted configurations and attainment
 
-For odd $d\ge37$ delete points of exceptional degree at least 23 until none remains. This cannot decrease the score. If the remainder lies on a sphere of radius $1/\sqrt2$ we have the stated upper bound on the score. Otherwise the nonspherical estimate of [P, §§9–10] applies with $L=23$. The basic bound $B_{23}=24\cdot505/86$ gives $B_{23}(d+2)<150d-80$ for $d\ge41$. In the two smaller dimensions we exclude even equality. Use [P, §10] with $R=d+2$, $S_0=150d-80$, $H=\lfloor(24\cdot505R-86S_0)/20\rfloor$, $U=H-24z$, $V=\lfloor484U/43\rfloor$ and $N=\lceil(2S_0-V)/24\rceil$. For the allowed $z$ starting at zero, $F(23,z)>0$ and the margins $(N-R-z)F(23,z)-23(2+z)U$ are as follows.
+For odd $d\ge35$ delete points of exceptional degree at least 23 until none remains. This cannot decrease the score. If the remainder lies on a sphere of radius $1/\sqrt2$ we have the stated upper bound on the score. Otherwise the nonspherical estimate of [P, §§9–10] applies with $L=23$. The basic bound $B_{23}=24\cdot505/86$ gives $B_{23}(d+2)<150d-80$ for $d\ge41$. In the smaller dimensions we exclude even equality. Use [P, §10] with $R=d+2$, $S_0=150d-80$, $H=\lfloor(24\cdot505R-86S_0)/20\rfloor$, $U=H-24z$, $V=\lfloor484U/43\rfloor$ and $N=\lceil(2S_0-V)/24\rceil$. For dimensions 37 and 39 and the allowed $z$ starting at zero, $F(23,z)>0$ and the margins $(N-R-z)F(23,z)-23(2+z)U$ are as follows.
 
 | $d$ | $H$ | margins |
 |---|---|---|
 | 37 | 113 | 7178, 5484, 4800, 5160, 6564 |
 | 39 | 35 | 12806, 12695 |
+
+**Dimension 35.** In this case $H=191$ and $0\le z\le7$. We sharpen the upper side of [P, §10, (6)] before taking the minimum over support sizes. For a component of size $c$ of the basis matrix $K$ in that argument, let $w$ be the sum of its row weights. The corresponding rows have $23c-w$ nonzeros. At least $3c-2$ are internal, from the diagonal and a spanning tree counted in both directions. Thus at most $20c+2-w$ exterior columns touch the component.
+
+Sum the weights of the sets $T_v$ over the exterior columns with support at most two on the basis, as in [P, §10]. Each such set lies in the union of the components touched by that column. The sum is therefore at most
+$$
+ \sum_C w(20c+2-w)\le42W+100z^2,
+$$
+since $20(c-2)w-w^2\le100(c-2)_+^2$ and $\sum_C(c-2)_+\le z$. The old upper bound $23(2+z)W$ is also available.
+
+If every $T_v$ has size at most nine, its weight is at least $34-3z$, by minimizing $(u-1)(23-2u)-3z$ on $3\le u\le9$. With $U,V,N$ as above, the margins
+$$
+ (N-37-z)(34-3z)-\min\{42U+100z^2,23(2+z)U\}
+$$
+are $2348,2651,2694,2502,2022,1282,282,140$, all positive.
+
+Otherwise some $T_v$ has size at least ten, requiring $z=6$ or $7$. This column touches two components, since one has size at most $2+z$. They have combined size between ten and $4+z$ and use at least six units of the component excess. Omit all exterior columns touching either component, at most $23(4+z)$ columns. The remaining components have size at most $z-4$, so each remaining $T_v$ has size at most six. Repeat the count with these columns only. Each remaining basis position is now charged at most $23(z-4)$ times. The margins
+$$
+ (N-37-z-23(4+z))(34-3z)-23(z-4)U
+$$
+are 14 and 25, again positive. This finishes the nonspherical estimate.
 
 Consequently in any equality case the remainder is spherical. Suppose the initial size was $12d-7$. Restore the deleted points in reverse order, keeping this same sphere. Each restoration must cost exactly 23 exceptions. At any intermediate size $n$ we have $23n-e=150d-80$, so $n\ge(150d-80)/23$. While spherical, if a new point is not on the sphere it has unit distance to at most one member of each antipodal pair, by the parallelogram identity. We therefore need a bound on the number of pairs before a first off-sphere restoration.
 

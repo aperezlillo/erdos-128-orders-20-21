@@ -102,4 +102,20 @@ for v,inc in zip(((2,1,1),(-2,-1,-1),(2,-1,1)),(22,23,24)):
         e=cost(base)+(d-3)//2*cost(plane)
         assert e==23*n-150*d+80+(n==12*d-7)
 print("150 constructions verified for odd d = 3 through 101")
+
+H = (24*505*37-86*(150*35-80))//20
+assert H==191
+for z in range(H//24+1):
+    U=H-z*24
+    V=484*U//43
+    N=(2*(150*35-80)-V+23)//24
+    low=min((u-1)*(23-2*u)-3*z for u in range(3,10))
+    assert low==34-3*z>0
+    m=(N-37-z)*low-min(42*U+100*z*z,23*(2+z)*U)
+    assert m>0
+    side=None
+    if 4+z>=10:
+        side=(N-37-z-23*(4+z))*low-23*(z-4)*U
+        assert side>0
+    print("d=35 z, N, main and large support margins",z,N,m,side)
 print("PASS")

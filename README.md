@@ -4,7 +4,7 @@
 
 [Main proof](PROOF.md) · [Fifteen-line lemma](LEMMA.md) · [Sign enumeration](ortho15.py) · [Other checks](check.py)
 
-The maximum number of unit distances is the number of unordered pairs minus the number of exceptions. For odd dimensions $d\ge37$, we find $126d-104$ exceptions at $12d-8$ points and $126d-80$ exceptions at $12d-7$ points. The spherical results hold for all odd $d\ge3$ on the sphere of radius $1/\sqrt2$. This extends the [last exact range](https://github.com/aperezlillo/erdos-128-orders-20-21/blob/53e4931c7755e2304bf5337aa522d48296177271/PROOF.md). The global question remains open.
+The maximum number of unit distances is the number of unordered pairs minus the number of exceptions. For odd dimensions $d\ge35$, we find $126d-104$ exceptions at $12d-8$ points and $126d-80$ exceptions at $12d-7$ points. The spherical results hold for all odd $d\ge3$ on the sphere of radius $1/\sqrt2$. This extends the [last exact range](https://github.com/aperezlillo/erdos-128-orders-20-21/blob/53e4931c7755e2304bf5337aa522d48296177271/PROOF.md). The global question remains open.
 
 The proof splits two extremal families of lines into two- and three-dimensional blocks. A finite sign test proves that fifteen real directions in dimension three form at most 28 perpendicular pairs. A second argument handles equality for an odd number of points.
 
