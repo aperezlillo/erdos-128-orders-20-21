@@ -1,0 +1,10 @@
+# Notes on Erdős #287 · 31 December 2026
+
+The [tracker](https://erdosproblemaday.com/problem/287), [community database](https://github.com/teorth/erdosproblems/blob/main/data/problems.yaml) and [formal statement](https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/287.lean) ask whether every increasing finite list of at least two integers above one with reciprocal sum one has a successive gap of at least three. The tracker treats this as open.
+
+## Inputs and comparison
+
+* Xuyang Peng, [Denominator gaps in Egyptian fractions, version 1](https://hexagonmath.org/pdf/2612.00039v1), Lemmas 2.1–2.3, Proposition 3.1, Lemma 3.2, the weight at the start of §4 and the use of (2) in §6. The quantitative argument here is an implication from his moment bounds. His [Lean project](https://github.com/Galuisss/erdos-287-lean) concerns a different, 145-group large-denominator statement. We have not built it.
+* [Reciprocal Sums with Denominator Gaps at Most Two](https://www.preprints.org/manuscript/202612.3473) studies patterns subject to congruence restrictions. [dspfec](https://erdosproblemaday.com/submission/dspfec) considers local changes to patterns. The tradeoff here is deterministic for each sum and involves primes comparable with the maximum. No claim to exhaustive literature coverage.
+* The first attempt was to force a particular pair of prime forms. That runs into an unproved prime-pair assertion. Peng obtains one pair without specifying the indices. Just using the existential conclusion loses multiplicity. Bounding the divisor weights by their maximum loses logarithmic precision. The fourth-moment argument recovers the full scale of the weight mass, then a matching lets us charge distinct primes even for a varying rational target.
+* The finite range in Peng's reduction is far beyond enumeration. The present asymptotic does not decrease that threshold. A next step is an effective lower bound for the packing by retaining constants in the fourth-moment argument. A separate obstacle is obtaining an estimate at smaller dimensions of the sieve.

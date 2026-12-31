@@ -1,75 +1,107 @@
-# The order-21 maximum and the order-20 equality cases for Erdős #128
+# Many disjoint obstructions for the denominator gap problem
 
-**aperezlillo · 27 December 2026 · Computer-assisted partial result**
+**aperezlillo · 31 December 2026 · partial result for [Erdős #287](https://erdosproblemaday.com/problem/287)**
 
-Let s(G) denote the minimum edge count induced by exactly ten vertices of a finite simple graph G. At both orders 20 and 21 this is the floor half. We propose the following two results for triangle-free graphs.
+Erdős asks whether distinct integers greater than one whose reciprocals sum to one always have a successive gap of at least three. Xuyang Peng's recent [preprint, version 1](https://hexagonmath.org/pdf/2612.00039v1) gives a finite reduction. We give a quantitative extension for large maxima. It bounds a tradeoff between gaps and the reduced denominator even when the target rational varies. It leaves the finite range unresolved.
 
-1. At order 21 the maximum of s(G) is **6**.
-2. At order 20 the maximum is **8**. Up to isomorphism the only graphs attaining 8 are the balanced blow-up of the five-cycle with four vertices per class and the balanced blow-up of the Petersen graph with two per class.
+**Dependency.** We prove an implication from the sieve estimates in Peng, specifically (2) and (3) for the construction in §§2–4 as applied in §6. We use those estimates as external results. We do not independently certify the dispersion estimates, the other analytic inputs to that preprint or its separate Lean development. The result below is conditional on the cited estimates if their status is taken as provisional. Merely knowing the finite reduction would not give the quantitative conclusion.
 
-The value 8 at order 20 was already known. The [qper74 census](https://github.com/qper74/erdos-128-sparse-halves/blob/dc4c689fb9a9efa390d7d7d37356c3515521cbc4/problems/erdos-128/census.md) gives the bound through order 25, including s(G) ≤ 8 at order 21, and describes the order-21 example used below in connection with **eleven** vertices. The proposed contributions concern the sharp value at 21 and the exhaustive equality classification at 20. No priority claim is made. Neither the files nor the correctness of that census are needed for these two results.
+## Statement
 
-## Reduction to maximal graphs
+Let $k=26\cdot 2^{16000000}$ and $R=M/(\log M)^k$. Under the cited input there are constants $c,\lambda>0$ such that for every sufficiently large integer $M$ the following holds.
 
-Fix b = 6 or 7. Call a graph eligible if every ten vertices induce at least b+1 edges. This property holds vacuously below order ten and is preserved under induced restriction and edge addition. Every triangle-free graph can be completed to a maximal triangle-free graph on its own vertex set. In a triangle-free graph, maximality is equivalent to each nonedge having a common neighbour. We generate exactly the eligible maximal triangle-free graphs up to isomorphism, starting from the singleton.
+* There are at least $cR$ pairwise disjoint two-element intervals in $[0.368 M,M]$, with each endpoint marked by a prime dividing it in $[\lambda M,M]$. **All the marks are distinct.** This collection is fixed before choosing any sum.
+* Let $A\subseteq\{2,\ldots,M\}$ have maximum $M$ and minimum at most $0.368 M$. Write $Q$ for the reduced denominator of $\sum_{a\in A}w_a/a$, with positive integer weights $w_a\le\sqrt M$. With $\Delta$ ranging over successive gaps in $A$, one has
 
-Take such a graph F of order n+1 and let z be a minimum-degree vertex of degree d. Its neighbourhood S is independent. Complete F−z to a maximal triangle-free graph H. Every original nonedge outside the pairs internal to S retains a common neighbour, so completion adds edges only inside S. Thus H is eligible and has an isomorphic representative in the preceding layer by induction.
+$$
+\sum_{\Delta}\left\lfloor\frac{\Delta-1}{2}\right\rfloor
++\#\{p\text{ prime}:p\mid Q,\ \lambda M\le p\le M\}\ \ge\ cR. \tag{1}
+$$
 
-Conversely, try S of size d in H, erase the edges inside S and add z adjacent precisely to S. The result is triangle-free. For maximality, S must dominate all vertices outside S and every nonadjacent pair across S and its complement must have a common neighbour outside S. These checks suffice. Nonedges within S share z. Nonedges entirely outside S preserve all common neighbours. The degree of i in S becomes deg_H(i)+1−deg_{H[S]}(i). Outside S it stays unchanged. We require every resulting degree to be at least d, so d ≤ δ(H)+1 and any vertex of degree below d is forced into S. Forced vertices have degree d−1 and hence cannot be adjacent in H. This proves completeness of the inverse step.
+In particular, for unit weights and sum one, $\min A\le M/e+1$ by integral comparison. Thus at least $cR$ **disjoint adjacent pairs** inside the span are missing, for every such representation at large $M$. A single long gap can account for many pairs. In the opposite direction, if all gaps are at most two and the endpoint hypotheses hold, $\log Q\gg M/(\log M)^{k-1}$. These bounds are asymptotic and the exponent is enormous.
 
-## Search and audits
+## 1. How much weight hits eight groups?
 
-The generator in census.cpp branches over the first available member of S in the closed neighbourhood of an undominated vertex. Once domination holds, it uses all available vertices as choices. Excluding earlier choices in later branches is valid because each solution has a first such member. The degree tests on partial S only get stricter when S grows. In audit mode every parent's resulting list of sets S is compared with a direct scan of all nonempty subsets, testing the completed child's degree and maximality from scratch.
+We spell out the inputs so the implication can be checked separately. Fix Peng's template from Lemma 2.2, with $G=26$ groups of equal size, $d_0=7$, template points $a_i$, spacing $S$ and $D=\operatorname{lcm}_i a_i$. Put $A_i=D/a_i$, $T_i(n)=A_i n+1$, $N=SM/D$ and $\mathcal I=(6.997N,6.999N]$. These forms, the auxiliary squarefree modulus $W$ and all kernel parameters are fixed independently of $M$. All primes dividing any slope or slope difference divide $W$, which also contains all primes up to $2k$.
 
-A child fails eligibility if a ten-set costs at most b. The test branches on including or excluding a vertex. The cheapest remaining individual costs into the already chosen set give a lower bound since all additional edges are nonnegative. Every successful rejection supplies a ten-set counted directly, or reuses a saved ten-set after recounting it. Audit mode also checks every ten-set of each retained graph. Integer signature collisions cannot remove distinct graphs. A graph is discarded as a duplicate only after a complete bijection preserving adjacency. Vertex signatures refine degrees by three rounds of unordered neighbour sums. Skipping an unused identical-neighbourhood twin is valid since swapping those two twins is an automorphism.
+Use the nonnegative weight $\omega$ in §4 of Peng. Write $Z$ for its sum on $\mathcal I$, $P_i$ for the sum restricted to $T_i(n)$ prime, and $P_{ij}$ for the sum restricted to both prime. The input, with $u=10^{-5}$, $\eta=10^{-7}$, $C_s=2/0.5399+0.0003$, is
 
-The key final layer counts are:
+$$
+0<Z\le(1+u)\mathcal H I,\qquad P_i\ge(1-u)\mathcal H J,\qquad P_{ij}\le(C_s+u)\mathcal H L,
+$$
 
-| Order | All ten-sets cost ≥ 7 | All ten-sets cost ≥ 8 |
-|---:|---:|---:|
-| 16 | 14,056 | 8,808 |
-| 17 | 50,312 | 15,101 |
-| 18 | 102,774 | 2,060 |
-| 19 | 19,379 | 2 |
-| 20 | 33 | 2 |
-| 21 | 0 | 0 |
+where the last estimate is needed only for distinct indices in a common group. Here $\mathcal H\asymp N/(\log N)^k$ by the definition at the start of §4 (the fixed product is positive), and $I,J,L>0$ are fixed with $kJ/I\ge(1-\eta)T$, $L/I\le(1+\eta)(T/k)^2$, $T>3100$. In particular $Z\ge P_1\gg N/(\log N)^k$.
 
-An empty first column at 21 proves the upper bound 6. The two representatives in the second column at 20 prove the maximal-graph part of the classification after the following checks.
+Take expectation under $\omega/Z$. For the prime count $X_g$ in group $g$, and $Y$ the number of groups with $X_g>0$, Cauchy–Schwarz gives $\mathbb E Y\ge(\sum_g\mathbb EX_g)^2/\sum_g\mathbb E X_g^2$. As in Peng's Proposition 3.1, the diagonal in the denominator contributes $\sum P_i/Z$ and there are at most $k^2/26$ ordered off-diagonal terms. Hence
 
-## Sharpness and rigidity
+$$
+\frac{26}{\mathbb E Y}\le
+\frac{26(1+u)}{3100(1-u)(1-\eta)}
++\frac{(C_s+u)(1+u)(1+\eta)}{(1-u)^2(1-\eta)^2}<3.7133.
+$$
 
-At order 21 start with five independent triples U_i in a cycle, joining consecutive triples completely. Add five independent shadows w_i, each joined to all of U_{i−1} and U_{i+1}, and one apex joined to all shadows. These are all edges. This is a blow-up of the triangle-free Mycielski graph of the pentagon. The independent program witness.py constructs it and checks all 352,716 ten-sets. The minimum is 6, attained 45 times.
+Since $Y\le26$, the weight fraction on $E=\{n\in\mathcal I:Y\ge8\}$ is at least $(26/3.7133-7)/19>0$. We now extract an unweighted count at the same logarithmic exponent.
 
-At order 20 the two final graphs in audit7.graphs have 60 and 80 edges. The program check.py groups equal open neighbourhoods and finds explicit isomorphisms of the quotients with the Petersen graph (disjointness of two-subsets of a five-set) and the pentagon, respectively. It directly enumerates all 184,756 ten-sets in each graph. The Petersen blow-up has 540 minimum sets of cost 8 and each edge occurs in 72 of them. The pentagon blow-up has 60 minimum sets of cost 8 and each edge occurs in 6 of them. Thus removing even one edge drops the minimum to at most 7. Every extremal triangle-free graph has a maximal completion in this list, so no proper spanning subgraph can be extremal.
+## 2. A fourth moment for the divisor sum
 
-## Consequences for larger graphs
+We include a proof to avoid an extra prime-distribution hypothesis. With $\delta=1/3200$, the weight has the form $\omega(n)=1_{W\mid n}|B(n)|^2$, where
 
-### A sharp bound for every uniform expansion of order 21
+$$
+B(n)=\sum_{d_i\mid T_i(n)\ \forall i}
+\left(\prod_i\mu(d_i)\right)
+f\left(\frac{\log d_1}{\log N},\ldots,\frac{\log d_k}{\log N}\right).
+$$
 
-For any real q between 0 and 1/2, select ten vertices at full weight and one other at weight q in a triangle-free graph on 21 vertices. Count each edge by the product of its endpoint weights. There is a selection of cost at most **6 + 4q**. We give a deduction from the order-21 result above, independent of any external census of eleven-sets.
+On the nonnegative orthant $f$ is the upper-tail integral of the fixed smooth kernel in Peng (4), integrating each coordinate from the displayed argument to infinity. Thus it vanishes unless $\prod d_i\le N^\delta$. It has a smooth compactly supported extension to $\mathbb R^k$: extend each one-dimensional factor in that finite tensor sum a little to the left of zero, integrate and cut off smoothly on the negative side.
 
-For any minimum ten-set A, put B = V ∖ A. If every vertex of B sees at least six members of A, then B is independent by pairwise intersection of the neighbourhoods in A, giving a zero-cost selection. Otherwise choose a vertex of B with at most five neighbours in A. If s(G) ≤ 5, use 5 + 5q ≤ 6 + 4q. In the remaining case s(G) = 6 we prove that some ten-set of cost six has an outside vertex with at most four neighbours inside.
+We claim
+$$
+\sum_{n\in\mathcal I}\omega(n)^2\ll N/(\log N)^k. \tag{2}
+$$
 
-Suppose to the contrary that **every** ten-set of cost 6 has each outside vertex adjacent to at least five of its members. Every eleven-set then spans at least nine edges. Indeed, removing a maximum-degree vertex from one with at most eight edges leaves at most six (for seven or eight edges its maximum degree is at least two). Equality at six is impossible since the removed vertex would have degree at most two in the eleven-set. Likewise an eleven-set with exactly nine edges has maximum degree at most two: removing a vertex of degree at least three would leave fewer than six edges or exactly six with a removed vertex of degree three.
+Discard terms with a divisor sharing a prime with $W$ since $W\mid n$. Expand the fourth power. For a quadruple of tuples, divisibility and $W\mid n$ give either no residue or one residue modulo $W$ times the lcm of all divisors, by invertibility and CRT. Replacing the count by interval length times density costs $O(1)$ per term. There are $O_k(N^\delta(1+\log N)^{k-1})$ tuples in each copy, by summing over the first $k-1$ coordinates with the harmonic bound. The coefficients are bounded. The total error is $O_k(N^{4\delta}(1+\log N)^{4k})=o(N/(\log N)^k)$.
 
-Fix A as above. Write the pattern of a vertex in B for its neighbours in A. The endpoints of any edge of B have disjoint patterns of size at least five, so they partition A into two independent five-sets. Group equal patterns together, pairing complementary classes X,Y whenever some edge joins them. Every edge of B runs inside one such pair. Vertices not in an active pair are isolated within B. For a pair X,Y let P be the five vertices in A missed by X. Then X ∪ P is independent, as is Y ∪ (A ∖ P).
+The density contribution is $|\mathcal I|/W$ (real length divided by $W$) times a fourth moment on a finite product space. At each prime $p\le N^\delta$ outside $W$ choose an independent uniform residue for $n$ modulo $p$. With probability $1/p$ it makes $p$ divide form $i$, for each $i$, and these $k$ events are mutually exclusive. This model gives exactly the simultaneous densities just used, conditional on $W\mid n$.
 
-- No class of an active pair has size at least four. Five would give an independent ten-set. If one class has size four and neither side is larger, take the resulting independent nine-set and one vertex of B outside the pair. It adds at most five edges.
-- Suppose a class X has size three. Another pair is necessary since a lone pair has at most nine edges and attaining nine requires degree three. If two other pairs exist, select one vertex from each on a side seeing at most two members of P. Together with X ∪ P this costs at most four. The same works using two vertices on one side of the only other pair if both its sides have size at least two. Thus there are just two pairs, the other of sizes (p,1) with p ≤ 3. The first must have sizes (3,3). Otherwise there are at most 3·2+3 = 9 edges, with equality forcing degree three. There is an isolated vertex b in B outside both pairs, since 6+p+1 ≤ 10. Take an edge uv from the second pair. Adding u,v to X ∪ P or to Y ∪ (A ∖ P) gives cost exactly 6 in each case, five incidences into the chosen half of A and the edge uv. Thus b sees at least five members of each ten-set. Since b is isolated in B it sees all of A, impossible because A has an edge.
-- Now all active classes have size at most two. There must be at least two pairs of sizes (2,2). With no such pair the edge count is at most two thirds the number of vertices. With only one, the other seven vertices can contribute at most four more edges, again fewer than nine altogether. The remaining three vertices must therefore include a third active pair. Take X ∪ P from the first pair. Add two vertices from the same side of the second pair seeing at most two in P each, and one vertex of the third pair seeing at most two in P. This ten-set has cost at most six, hence exactly six. Each added vertex sees exactly two in P. A vertex opposite the last one in the third pair therefore sees three in P and at most one other member of the ten-set. This contradicts the required five.
+Write $L_N=\log N$. By Fourier inversion, with the normalization absorbed in $\widehat f$, the random divisor sum is
 
-In a uniform t-fold blow-up set q = floor(t/2)/t. Take the ten full classes and floor(t/2) members of the partially weighted class. The same choice works in every spanning subgraph, giving at most **6t² + 4t floor(t/2)** edges, strictly below (21t)²/50.
+$$
+\int_{\mathbb R^k} \widehat f(t)
+\prod_{\substack{p\le N^\delta,\ p\nmid W\\ p\mid T_i(n)\ \text{for some }i}}
+(1-e^{\mathrm i t_i\log p/L_N})\,dt .
+$$
 
-The bound is sharp for every positive integer t for the example in witness.py. At a minimum one can move selected mass between any two partial classes until one is empty or full, without increasing the cost, by the concavity argument below. This leaves ten full classes and floor(t/2) vertices in another class. For each fixed ten-set and extra vertex, the normalized cost is affine in q. It is at least 6 at q = 0 and at least 8 at q = 1/2 by the exhaustive minimum of 16 for 2e(T)+|N(x)∩T|. Interpolating gives the matching lower bound 6 + 4q for every such choice.
+Indeed each prime in the product has a unique index $i$. Expanding first uses only finite products. Inversion restores the support restriction even for products exceeding the cutoff.
 
-### Rigidity at order 20 and a deficit bound
+For fixed $t$ the expectation of the absolute fourth power of the product is
 
-For a 20-vertex triangle-free template, either an entire ten-class choice costs at most 7t², or the template is one of the two equality cases. In these two cases, if D edges of the full blow-up are missing, averaging over the minimum ten-sets counted above gives at most **8t²−(2/15)D** for Petersen and **8t²−D/10** for the pentagon. Each deleted edge is counted with the frequency of its template edge. The complete lifts attain 8t²: shift selected mass between any two partially selected classes, keeping its sum fixed. The cost is affine or concave quadratic, so one endpoint does not increase cost and leaves at least one fewer partial class. The total 10t forces all final classes to be full or empty.
+$$
+\prod_{\substack{p\le N^\delta\\ p\nmid W}}
+\left(1-\frac{k}{p}+\frac1p\sum_i|1-e^{\mathrm i t_i\log p/L_N}|^4\right).
+$$
 
-These conclusions rely on the template hypothesis. The general sparse-half problem remains open in this work.
+It is $\ll_k(\log N)^{-k}\prod_i(2+|t_i|)^C$ for some absolute $C$, allowing constants depending on the fixed template. Indeed $1+x\le e^x$ and Mertens' estimate for $\sum 1/p$ give the first factor. For each coordinate put $B=2+|t_i|$. Below $N^{1/B}$ use $|1-e^{\mathrm i v}|\le |v|$ and $\sum_{p\le y}(\log p)^4/p\ll(\log y)^4$ for $y\ge2$ by partial summation from Chebyshev's bound. This costs $O(1)$ in the exponent. Above that split use $|1-e^{\mathrm i v}|^4\le16$ and Mertens again, costing $O(1+\log B)$, also if $N^{1/B}<2$ since then $B>L_N/\log 2$. The Fourier transform decays faster than any power. Minkowski's integral inequality in $L^4$ now gives (2) after restoring the interval factor and error.
 
-## Additional cross-checks
+By Cauchy–Schwarz, $|E|\ge(\sum_E\omega)^2/\sum\omega^2\gg N/(\log N)^k\gg R$.
 
-Starting with the 33 stored parents, extension.cpp independently tries all 2²⁰ neighbourhoods on each. For an old ten-set T, its cost in the child is e(T)−e(T∩S). For a nine-set T augmented by the new vertex the cost is e(T)−e(T∩S)+|T∩S|. The program first looks for a certificate using old ten-sets of cost seven or nine-sets of cost at most six. If this fails it scans all nine- and ten-sets. In all 34,603,008 cases it finds cost at most six, even without requiring minimum degree or maximality of the child. This cross-check assumes the list of parents, whose completeness is addressed by the generation proof.
+## 3. Disjoint witnesses and the tradeoff
 
-For the order-21 example, the last output of witness.py is the minimum over ten-sets T and outside vertices x of 2e(T)+|N(x)∩T|. It equals 16. This extra computation is not needed for the unweighted result.
+From each $n\in E$ select just one pair of prime forms in groups at cyclic distance at least seven. This is possible by Peng's Lemma 2.3 argument. Otherwise after rotating a hit to zero, all hits lie in $[-6,6]$, where any span at least seven gives the required distance on the 26-cycle. A smaller span contains at most seven positions.
+
+In the original group order take indices $i<j$ of this pair. By the template properties $d=a_j-a_i$ divides both endpoints and $6.9999\le d/S\le19.0001$. As in Peng, use consecutive integers
+
+$$
+z=(Dn+a_i)/d=(a_i/d)T_i(n),\qquad z+1=(Dn+a_j)/d=(a_j/d)T_j(n).
+$$
+
+Both lie in $[0.368 M,M]$, since $6.997/19.0001>0.368$ and $(6.999M+\max_i a_i/S)/6.9999<M$ for sufficiently large $M$. The two distinct prime marks are at least $\lambda M$ for $\lambda=\min(1/2,6.997S/\max_i a_i)$. A fixed prime occurs at most $k$ times across the selected pairs since each slope allows at most one $n$. Greedily retaining a pair and deleting all pairs touching either mark therefore retains at least $|E|/(2k)$ pairs. They have disjoint endpoints as well, since $(\lambda M)^2>M$ eventually.
+
+If a retained pair has an endpoint in $A$, choose one such endpoint and its mark $p$. Set $K=\lceil 1/\lambda\rceil$ and $U=\operatorname{lcm}(1,\ldots,K)$. Multiply the weighted sum by $pU$ and reduce modulo $p$ in the rationals with denominators coprime to $p$. The only surviving terms come from $a=pj$ and give the integer
+
+$$
+\sum_{j:pj\in A}w_{pj}U/j\in[1,KU\sqrt M].
+$$
+
+For sufficiently large $M$ this is less than $p$, so $p$ must divide $Q$. Different pairs charge distinct primes. Every pair left over lies wholly in a gap, where disjointness allows at most $\lfloor(\Delta-1)/2\rfloor$ of them. This proves (1).
+
+The packing and fourth-moment steps quantify the obstruction. The template, prime moment estimates, occupancy argument and the basic exclusion idea are Peng's. No priority claim is intended.

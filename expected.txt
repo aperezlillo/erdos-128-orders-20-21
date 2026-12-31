@@ -1,0 +1,5 @@
+occupancy: exact inequalities OK, weight fraction > 9.779923376426416e-05
+residue model: fourth moment agrees for 5005 residues, independent-form control rejected
+toy pairs: M = 100000 candidates 153 retained 150
+witness charge pairs: 21 including (5,0), (0,5) and (0,10)
+local and global tradeoffs OK on 1024 patterns, unrestricted-weight control rejected
