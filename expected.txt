@@ -1,0 +1,5 @@
+slope and boundary arithmetic OK
+weighted basis candidates excluded 1030
+matchings tested on odd cycles 3..13 607082
+further points in the two-pair interval 2450
+exact spherical constructions in odd dimensions 3..101 12850
