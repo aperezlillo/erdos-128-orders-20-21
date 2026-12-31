@@ -1,0 +1,4 @@
+Auxiliary constants passed
+Types 462 leaves 15 comparisons 6930
+Maximum bound 23650103653/12500000000 strictly below 545/288
+PASS
