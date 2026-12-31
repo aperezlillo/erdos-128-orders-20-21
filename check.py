@@ -1,84 +1,73 @@
-"""Audit the order-20 classification. Uses no external graph packages or stored labels."""
-import itertools
-from collections import Counter
-from pathlib import Path
+"""Finite integer certificate for the nonspherical transfer.
+Python 3.10+ without optimization. Nothing is read from the reference output.
+"""
+from math import comb
 
+# L, C, A, first odd d to check, last odd d to check.
+ROWS = [(12,45,19,19,19), (13,52,22,21,21),
+        (16,76,34,25,25), (17,85,39,25,27),
+        (18,95,45,25,27), (19,105,50,27,29),
+        (20,115,54,29,31), (21,126,61,31,33),
+        (22,138,71,31,33), (23,150,80,31,33)]
 
-def require(condition):
-    if not condition:
-        raise ValueError('verification failed')
+def partitions(n, top):
+    if n == 0:
+        yield ()
+        return
+    for m in range(1,min(top,n)+1):
+        for rest in partitions(n-m,m):
+            yield (m,)+rest
 
-
-def identify(g):
-    # Quotient by equal open neighbourhoods. Recognise Petersen as KG(5,2).
-    blocks = list(dict.fromkeys(g))
-    size = len(blocks)
-    require(size in (5,10) and all(g.count(v) == 20//size for v in blocks))
-    adj = [{j for j,y in enumerate(blocks) if (x >> g.index(y)) & 1} for x in blocks]
-    if size == 5:
-        model = [{(i-1)%5, (i+1)%5} for i in range(5)]
-    else:
-        pairs = list(map(set,itertools.combinations(range(5), 2)))
-        model = [{j for j,y in enumerate(pairs) if x.isdisjoint(y)} for x in pairs]
-
-    def match(mapping):
-        u = len(mapping)
-        if u == size:
-            return True
-        for v in range(size):
-            if v not in mapping and all((j in adj[u]) == (w in model[v])
-                                        for j,w in enumerate(mapping)):
-                if match(mapping+[v]):
-                    return True
-        return False
-
-    require(match([]))
-    return 'C5' if size == 5 else 'Petersen'
-
-
-def inspect(g,k):
-    n = len(g)
-    vertices = range(n)
-    require(all(0 <= g[i] < 1<<n and not (g[i]>>i)&1 for i in vertices))
-    edges=set()
-    for i,j in itertools.combinations(vertices,2):
-        adjacent = (g[i]>>j)&1
-        require(adjacent == (g[j]>>i)&1)
-        require(bool(adjacent) != bool(g[i]&g[j]))
-        if adjacent:
-            edges.add((i,j))
-    best = n*n
-    freq = Counter()
-    coverage = Counter()
-    for part in itertools.combinations(vertices,k):
-        mask = sum(1<<j for j in part)
-        cost = sum((g[j]&mask).bit_count() for j in part)//2
-        freq[cost] += 1
-        if cost <= best:
-            if cost < best:
-                best = cost
-                coverage.clear()
-            inside = edges.intersection(itertools.combinations(part,2))
-            require(len(inside)==cost)
-            coverage.update(inside)
-    return len(edges),best,freq[best],set(coverage.values()),len(edges-coverage.keys())
-
-
-def audit(path):
-    found = {}
-    for line in Path(path).read_text().splitlines():
-        n,data = line.split()
-        if int(n)!=20:
+def test(L,C,A,d):
+    S = C*d-A
+    R = d+2
+    H = ((L+1)*(L*L-L-1)*R-(4*L-6)*S)//(L-3)
+    worst = None
+    cases = 0
+    for z in range(H//(L+1)+1):
+        candidates = []
+        for W in range(min(H-z*(L+1),R*(L-1))+1):
+            q,h = divmod(max(0,W-L+1),R-1)
+            loss=(R-1)*comb(q,2)+h*q
+            D=((L-1)**2*W-(L-2)*loss)//(2*L-3)
+            N=(2*S-D+L)//(L+1)
+            p=max(0,2*N-L*R+W+z)
+            if p>R or p*(p+L-1-R)>W+3*z:
+                continue
+            if (2*L-3)*N+(L-2)*W+(L-3)*z>(L*L-L-1)*R:
+                continue
+            candidates.append((W,N))
+        if not candidates:
             continue
-        g = list(map(int,data.split(',')))
-        require(len(g)==20)
-        name = identify(g)
-        require(name not in found)
-        found[name] = inspect(g,10)
-    require(found == {'Petersen': (60,8,540,{72},0), 'C5': (80,8,60,{6},0)})
-    for name in sorted(found):
-        print(name,found[name])
+        U=max(w for w,n in candidates)
+        N=min(n for w,n in candidates)
+        for total in range(z+1):
+            for part in partitions(total,total):
+                if total+2*len(part)>R:
+                    continue
+                cases+=1
+                margins=[]
+                for k in range(len(part)+1):
+                    head,tail=part[:k],part[k:]
+                    remaining=z-sum(head)
+                    count=N-R-z-sum(2*(L-2)+(L-3)*x for x in head)
+                    u=4+sum(tail[:2])
+                    F=max(0,min(2*L-9,(u-1)*L-3*comb(u,2)))
+                    M=max(tail,default=0)
+                    B=3*remaining
+                    numerator=((L-3)**2*sum(x*x for x in tail)
+                               +2*(L-3)*M*B+B*B)
+                    upper=2*(L-2)*(U+B)+numerator//4
+                    margins.append(max(0,count)*F-upper)
+                margin=max(margins)
+                if margin<=0:
+                    raise RuntimeError((L,d,z,U,N,part,margins))
+                if worst is None or margin<worst:
+                    worst=margin
+    print(L,d,H,cases,worst)
 
-
-if __name__ == '__main__':
-    audit('audit7.graphs')
+if __name__=="__main__":
+    print("L d H lists least-margin")
+    for L,C,A,d1,d2 in ROWS:
+        for d in range(d1,d2+1,2):
+            test(L,C,A,d)

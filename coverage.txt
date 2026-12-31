@@ -1,0 +1,8 @@
+d, first n, last n, count 19 111 130 20
+d, first n, last n, count 21 145 164 20
+d, first n, last n, count 25 197 245 49
+d, first n, last n, count 27 239 266 28
+d, first n, last n, count 29 286 312 27
+d, first n, last n, count 31 307 365 59
+d, first n, last n, count 33 357 389 33
+additional pairs relative to P,Q,R 236

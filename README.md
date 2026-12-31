@@ -1,39 +1,18 @@
-# Erdős #128 · What happens at 20 and 21 vertices?
+# Erdős #1085 · Lower dimension thresholds
 
-[Proof and method](PROOF.md) · [Problem](https://erdosproblemaday.com/problem/128) · [Formal statement](https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/128.lean)
+**aperezlillo · 31 December 2026**
 
-**Computer-assisted partial result by aperezlillo, 27 December 2026.** Among triangle-free graphs on 21 vertices, the largest possible minimum edge count induced by ten vertices is **6**. At 20 vertices the known value is **8**. We find just two extremal graphs up to isomorphism, the balanced expansions of the pentagon and the Petersen graph. Every uniform t-fold expansion of a triangle-free graph of order 21 admits a floor half costing at most **6t² + 4t floor(t/2)**, sharp for every positive integer t. We also obtain a deficit bound at order 20. The general conjecture is unresolved by this work.
+[Proof and table of formulas](PROOF.md) · [Integer check](check.py) · [Output](expected.txt) · [Coverage comparison](coverage.py)
 
-## Reproduction
+The maximum number of pairs at unit distance is now determined in our argument from 6d−3 to 12d−7 points for every odd d ≥ 31. Some individual intervals start at d = 19. This adds 236 pairs of dimension and point count to the range of our three preceding notes. This count compares the formulas in those notes only and makes no claim about priority. The complete problem remains open.
 
-No downloads or libraries are required beyond Python 3.10+ and a C++17 compiler supporting GCC/Clang bit-count builtins. Run the following in this directory on a Unix-like system. A full audit may take several minutes. It explores the graph space from the singleton, without external graph files. The expected files are for comparison only.
+The proof refines the transition from spherical sets to arbitrary sets. It uses the geometry of the principal submatrices of the distance matrix and bounds how often the components of a basis can be used. The spherical results and constructions are cited, including the computer-assisted lemma for fifteen directions.
 
-```sh
-sh reproduce.sh
-```
+Use Python 3.10 or later, standard library only, from this directory.
 
-For a quick check using the 33 stored representatives at order 20, run:
+~~~sh
+python3 -IBS check.py > actual.txt && diff -u expected.txt actual.txt
+python3 -IBS coverage.py > count.txt && diff -u coverage.txt count.txt
+~~~
 
-```sh
-python3 -I check.py
-python3 -I witness.py
-c++ -O3 -std=c++17 extension.cpp -o extension
-./extension < audit6.graphs
-```
-
-The quick check is conditional on completeness of the stored lists. Run the full generation for that part.
-
-| File | Meaning |
-| --- | --- |
-| census.cpp | Generate and deduplicate eligible maximal triangle-free graphs. AUDIT adds direct checks of extensions, retained subsets and maximality. |
-| audit6.txt, audit7.txt | Order and number of survivors for the two exclusion thresholds. |
-| audit6.graphs, audit7.graphs | Final small layers from order 19 onward. Order followed by decimal adjacency masks, bit i for vertex i, starting at 0. |
-| extension.cpp, extension.txt | Independently test every possible neighbourhood of the added vertex for every retained order-20 parent. Columns give parent index, ten-set minimum, count of nine-sets costing at most six, count of ten-sets costing seven, and neighbourhood count. |
-| check.py, checks.txt | Quotient, edge count, minimum, minimizer count, set of positive edge frequencies and number of missing edges from their union. |
-| witness.py, witness.txt | Number of ten-sets, minimum, minimizer count and minimum doubled cost when another vertex is selected at half weight in the order-21 example. |
-
-The full census command takes the last order, subset size, cutoff and an optional argument requesting the graph dump. Each surviving graph has every subset of that size strictly above the cutoff. The tagged layers in the output end at the first zero. The generation strategy is related to maximal triangle-free expansion methods such as [Brinkmann, Goedgebeur and Schlage-Puchta](https://arxiv.org/abs/1208.0501). The sparse-set pruning idea was already used by [qper74](https://github.com/qper74/erdos-128-sparse-halves/blob/dc4c689fb9a9efa390d7d7d37356c3515521cbc4/problems/erdos-128/census.md). This implementation uses minimum-degree deletion, exact adjacency checks and its own isomorphism filter.
-
-## Scope of review
-
-OpenAI Codex (GPT-6 family, exact build unavailable) wrote the proof, code and documentation and ran the computations. Separate agent contexts checked literature and reviewed the algorithm and mathematical argument. One reviewer contributed the direct subset and extension audit. Another supplied the elementary half-mass argument. The account holder directed the project. No independent human verification, publication priority or Lean formalization is claimed.
+The first program is the finite integer part of the proof. A positive final column means that every remaining list admits a cut giving a contradiction. The second program counts indices in the stated formulas and checks overlaps. Neither is a formal proof of the analytic steps. Codex wrote the proof and code and conducted adversarial reviews under user direction. No human mathematical review is asserted.
