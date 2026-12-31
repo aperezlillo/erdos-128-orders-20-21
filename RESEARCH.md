@@ -1,0 +1,21 @@
+# Research record · 31 December 2026
+
+## Question
+
+[Erdős #1011](https://erdosproblemaday.com/problem/1011) asks for the least edge count forcing a triangle in a graph on n vertices of chromatic number at least r. See also [the community data](https://github.com/teorth/erdosproblems/blob/main/data/problems.yaml) and [the formal statement](https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/1011.lean). This note treats r = 6 in a sufficient range.
+
+## Dependencies and comparison
+
+* Cinna Davis and OpenAI Codex give the [general inequalities](https://itsdavis.com/solved-conjectures/results/erdos-1011/proof/), [12-vertex classification](https://itsdavis.com/solved-conjectures/results/erdos-1011/six/) and [six-colour correction](https://itsdavis.com/solved-conjectures/results/erdos-1011/constant/). They prove the formula for n ≥ 372 and give a construction from n = 54. The part for twelve deletions is independent of the larger order needed to discard other cases.
+* The [30 December review](https://erdosproblemaday.com/submission/wpjz1g) of our earlier note pointed out the overlap with Bennet Luis Koch and records his sufficient order 170 and bound 43 for thirteen deletions. See [the December 12 paper](https://zenodo.org/records/25136618/files/Koch-1011.pdf), [later version](https://zenodo.org/records/25685165/files/Koch-1011.pdf) and [the comparison by Davis and Codex](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-1011/PRIOR.md). We corrected the attribution in our [earlier branch](https://github.com/aperezlillo/erdos-128-orders-20-21/commit/806a5bbc35845e37f1d89b16e4970c22d6fe5cbb). We have not verified all versions of Koch's manuscript. This proof does not depend on his calculation.
+* We retained the Davis–Codex inputs. Running classify.py gave three survivors, the empty extension, one shadow and two consecutive shadows. Their construction.py gave a 46-vertex graph with 237 edges, part sizes 21 and 13, not five-colourable but six-colourable. Their upper.cpp excluded every correction above −36 with and without symmetry. The main d = 0 count was 4,504,771 and 29,789,782 nodes respectively. Replaying a computation is different from independently deriving the input. All three are external files at the revision linked in the README.
+
+## Attempts and limitations
+
+Our previous proof obtained 60 for the correction at thirteen deletions. Keeping just the best positive scores lost information when a label hit many of the already selected opposite labels. We now charge such negative contributions even outside a matched family. Clause capacities lower-bound the amount that must be paid. At each score level we force cheap matched witnesses using one minimum-cost maximum matching for all levels. We limit this step to seven disjoint four-colouring clauses. More would require a further representability argument.
+
+Some branches still admitted a cheap formal cover. Requiring every vertex to occur in an actual label and reversing the score inequality on the witnesses of that cover gave additional exclusions. The remaining large-deletion estimate at fifteen deletions uses the five-cycle in a six-vertex complement. The numerical summaries record only the outer search nodes, not the recursive left-side subproblems.
+
+The same outer search at target 36 for thirteen deletions remained inconclusive on a graph consisting of the 11-vertex Grötzsch graph and two isolated vertices. The neighbourhood masks, numbered from bit zero, were 4752, 5632, 1792, 7168, 3073, 0, 0, 1281, 6276, 2055, 158, 792, 267. This is an obstruction to the calculation, not a counterexample. At n = 157 the required correction bounds are 36 and 108. A next test is to impose the exchange inequalities for larger independent sets simultaneously on the two residual families. No claim is made for smaller orders.
+
+For the negative control run `sh audit/frontier.sh`. This compiles a temporary variant with target 36 and checks that the specified graph reaches an inconclusive leaf after exploring 90,252 outer nodes in our run. The script checks the graph itself as well as the inconclusive outcome. It is not part of the proof.

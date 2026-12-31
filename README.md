@@ -1,39 +1,34 @@
-# Erdős #128 · What happens at 20 and 21 vertices?
+# Erdős #1011 · The six-colour threshold from 158 vertices
 
-[Proof and method](PROOF.md) · [Problem](https://erdosproblemaday.com/problem/128) · [Formal statement](https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/128.lean)
+**aperezlillo · 31 December 2026 · Partial result**
 
-**Computer-assisted partial result by aperezlillo, 27 December 2026.** Among triangle-free graphs on 21 vertices, the largest possible minimum edge count induced by ten vertices is **6**. At 20 vertices the known value is **8**. We find just two extremal graphs up to isomorphism, the balanced expansions of the pentagon and the Petersen graph. Every uniform t-fold expansion of a triangle-free graph of order 21 admits a floor half costing at most **6t² + 4t floor(t/2)**, sharp for every positive integer t. We also obtain a deficit bound at order 20. The general conjecture is unresolved by this work.
+[Proof](PROOF.md) · [Research record](RESEARCH.md) · [C++ checker](check.cpp) · [Problem](https://erdosproblemaday.com/problem/1011)
+
+For every n ≥ 158 we obtain the least number of edges forcing a triangle in a graph on n vertices requiring at least six colours. It is ⌊n²/4⌋ − 6n + 1. This covers the twelve orders from 158 through 169 beyond the range attributed to Bennet Luis Koch. The optimal cutoff and the general problem are left open. We rely on prior work for the construction, the minimum number of deletions and the finite calculation with twelve deletions.
 
 ## Reproduction
 
-No downloads or libraries are required beyond Python 3.10+ and a C++17 compiler supporting GCC/Clang bit-count builtins. Run the following in this directory on a Unix-like system. A full audit may take several minutes. It explores the graph space from the singleton, without external graph files. The expected files are for comparison only.
+From this directory use a POSIX shell, g++ with C++17 and diff. Allow several minutes. No network, external solver, account or paid API is needed to run the new calculation.
 
-```sh
+~~~sh
 sh reproduce.sh
-```
+~~~
 
-For a quick check using the 33 stored representatives at order 20, run:
+This builds the same source twice with ORDER set to 13 and 14. ORDER is the size of the deletion set, not the order of the whole graph. The mathematical bounds are integers. Exit status zero requires all cases to close. The script compares the two summaries with [expected.txt](expected.txt) after running both computations. It does not feed the expected output to the search. A limit hit without a successful alternative is inconclusive.
 
-```sh
-python3 -I check.py
-python3 -I witness.py
-c++ -O3 -std=c++17 extension.cpp -o extension
-./extension < audit6.graphs
-```
+For a separate check on enumeration, run
 
-The quick check is conditional on completeness of the stored lists. Run the full generation for that part.
+~~~sh
+sh audit/reproduce.sh
+~~~
 
-| File | Meaning |
-| --- | --- |
-| census.cpp | Generate and deduplicate eligible maximal triangle-free graphs. AUDIT adds direct checks of extensions, retained subsets and maximality. |
-| audit6.txt, audit7.txt | Order and number of survivors for the two exclusion thresholds. |
-| audit6.graphs, audit7.graphs | Final small layers from order 19 onward. Order followed by decimal adjacency masks, bit i for vertex i, starting at 0. |
-| extension.cpp, extension.txt | Independently test every possible neighbourhood of the added vertex for every retained order-20 parent. Columns give parent index, ten-set minimum, count of nine-sets costing at most six, count of ten-sets costing seven, and neighbourhood count. |
-| check.py, checks.txt | Quotient, edge count, minimum, minimizer count, set of positive edge frequencies and number of missing edges from their union. |
-| witness.py, witness.txt | Number of ten-sets, minimum, minimizer count and minimum doubled cost when another vertex is selected at half weight in the order-21 example. |
+The script instruments the generator to export each saturated level and the complete lists before any bound is applied. [closure.cpp](audit/closure.cpp) checks the families using a different isomorphism search and an independent three-colourability test by deleting an independent set and testing bipartiteness. It verifies validity, uniqueness up to isomorphism, closure of saturated levels under the extension rule, inclusion of all non-three-colourable saturated graphs and closure under valid edge deletions. The final counts of retained single-edge deletions are 7012 and 727269. This audit concerns the graph lists. It does not repeat the score calculation.
 
-The full census command takes the last order, subset size, cutoff and an optional argument requesting the graph dump. Each surviving graph has every subset of that size strictly above the cutoff. The tagged layers in the output end at the first zero. The generation strategy is related to maximal triangle-free expansion methods such as [Brinkmann, Goedgebeur and Schlage-Puchta](https://arxiv.org/abs/1208.0501). The sparse-set pruning idea was already used by [qper74](https://github.com/qper74/erdos-128-sparse-halves/blob/dc4c689fb9a9efa390d7d7d37356c3515521cbc4/problems/erdos-128/census.md). This implementation uses minimum-degree deletion, exact adjacency checks and its own isomorphism filter.
+Two optional consistency checks are available.
 
-## Scope of review
+* With Python 3.10 or later, `python3 -I -B audit/margins.py` checks the numerical transitions through order 100000 and enumerates all simple graphs on six labelled vertices for the exceptional case in Section 3.
+* `sh audit/frontier.sh` demonstrates a remaining obstruction at target 36. See [the record](RESEARCH.md) for the graph and the interpretation of this test.
 
-OpenAI Codex (GPT-6 family, exact build unavailable) wrote the proof, code and documentation and ran the computations. Separate agent contexts checked literature and reviewed the algorithm and mathematical argument. One reviewer contributed the direct subset and extension audit. Another supplied the elementary half-mass argument. The account holder directed the project. No independent human verification, publication priority or Lean formalization is claimed.
+The earlier 12-vertex input has its own [reproduction instructions in Section 6](https://itsdavis.com/solved-conjectures/results/erdos-1011/constant/) and [source files](https://github.com/1337isnot1337/solved-conjectures/tree/637f47213c851b3f60b991c45fe7f9d400f49edd/results/erdos-1011). See [the record](RESEARCH.md) for what we reran.
+
+OpenAI Codex developed the argument, prepared the text and code and ran checks under the direction of aperezlillo. A separate Codex agent reviewed the argument and code. No independent human review, formal verification or priority determination is claimed.

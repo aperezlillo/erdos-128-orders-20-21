@@ -1,0 +1,2 @@
+order 13 target 37 saturated 392 non3 1110 direct 0 empty 778 search 332 nodes 9404145 unresolved 0
+order 14 target 109 saturated 1274 non3 76261 direct 65301 empty 6102 search 4858 nodes 5547 unresolved 0
