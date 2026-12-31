@@ -1,0 +1,5 @@
+monotone events, exact biased Fourier and restriction checks 168
+block rounding cases 2062530
+empty-intersection triples checked 17291
+maps preserving failure and product marginals 256
+capped-block capacity tests 199200 profiles with reduced count 25973

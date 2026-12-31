@@ -1,39 +1,33 @@
-# Erdős #128 · What happens at 20 and 21 vertices?
+# A density reduction for Erdős problem 644
 
-[Proof and method](PROOF.md) · [Problem](https://erdosproblemaday.com/problem/128) · [Formal statement](https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/128.lean)
+**aperezlillo** · 31 December 2026
 
-**Computer-assisted partial result by aperezlillo, 27 December 2026.** Among triangle-free graphs on 21 vertices, the largest possible minimum edge count induced by ten vertices is **6**. At 20 vertices the known value is **8**. We find just two extremal graphs up to isomorphism, the balanced expansions of the pentagon and the Petersen graph. Every uniform t-fold expansion of a triangle-free graph of order 21 admits a floor half costing at most **6t² + 4t floor(t/2)**, sharp for every positive integer t. We also obtain a deficit bound at order 20. The general conjecture is unresolved by this work.
+[PROOF.md](PROOF.md) is a proposed **partial result** for families of sets in which every list of $r$ edges has a transversal of at most two points.
+
+* For $r=7$, if the global transversal number exceeds $3k/4$ by a fixed positive fraction of $k$ on at most $9k/4$ points, then after deleting at most $\sqrt{k}$ points there must still be a family with linear transversal number made up of profiles of polynomially small density. This holds for every partition into at most $c\log k$ blocks, where the constant depends on the excess above $3k/4$.
+* For every fixed $r\ge3$, the limiting maximum transversal number divided by $k$ exists on $O(k)$ points under the density and block conditions of Theorem 2. It agrees with the full-profile limit under the same budgets. For seven rows the value is $3/4$ when the allowed number of points is $Ck$ with $7/4\le C\le9/4$.
+
+The proof uses an influence estimate, one deletion for all relevant profiles, and a random map back from each enlarged family. The general questions in [the formal statement](https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/644.lean) remain open in this work.
 
 ## Reproduction
 
-No downloads or libraries are required beyond Python 3.10+ and a C++17 compiler supporting GCC/Clang bit-count builtins. Run the following in this directory on a Unix-like system. A full audit may take several minutes. It explores the graph space from the singleton, without external graph files. The expected files are for comparison only.
+Run from this directory with Python 3.10 or later. No third-party packages are used.
 
-```sh
-sh reproduce.sh
-```
+~~~sh
+python3 -IBS check.py > actual.txt
+diff -u expected.txt actual.txt
+~~~
 
-For a quick check using the 33 stored representatives at order 20, run:
+The checks cover the biased Fourier identities and noise estimate for all four-variable monotone events at one bias vector, a finite range of flooring and ceiling choices, the four cuts on empty-intersection triples of distinct subsets of six points, and the product marginals and pair obstruction under all 256 maps of one small example. They are consistency checks. The asymptotic proof is mathematical and uses no computed certificates. Running the code does not establish a general theorem or verify priority.
 
-```sh
-python3 -I check.py
-python3 -I witness.py
-c++ -O3 -std=c++17 extension.cpp -o extension
-./extension < audit6.graphs
-```
+## Related work
 
-The quick check is conditional on completeness of the stored lists. Run the full generation for that part.
+[Moreno Ruiz's full-profile bound](https://erdosproblemaday.com/submission/7qu4ti) gives the earlier $9k/4$ range with all realisations present. His [amplification for shifted families](https://erdosproblemaday.com/submission/6oagei) and the earlier full-profile limits attributed there to Plasma AI concern structured families. [Osorio Oviedo](https://erdosproblemaday.com/submission/vbwuhy) treats three arbitrary blocks with retention greater than $6/7$ in each class. Our density condition concerns the surviving layer after small deletions and allows vanishing retained fractions. The influence estimate follows the [Kahn–Kalai–Linial method](https://doi.org/10.1109/SFCS.1988.21923).
 
-| File | Meaning |
-| --- | --- |
-| census.cpp | Generate and deduplicate eligible maximal triangle-free graphs. AUDIT adds direct checks of extensions, retained subsets and maximality. |
-| audit6.txt, audit7.txt | Order and number of survivors for the two exclusion thresholds. |
-| audit6.graphs, audit7.graphs | Final small layers from order 19 onward. Order followed by decimal adjacency masks, bit i for vertex i, starting at 0. |
-| extension.cpp, extension.txt | Independently test every possible neighbourhood of the added vertex for every retained order-20 parent. Columns give parent index, ten-set minimum, count of nine-sets costing at most six, count of ten-sets costing seven, and neighbourhood count. |
-| check.py, checks.txt | Quotient, edge count, minimum, minimizer count, set of positive edge frequencies and number of missing edges from their union. |
-| witness.py, witness.txt | Number of ten-sets, minimum, minimizer count and minimum doubled cost when another vertex is selected at half weight in the order-21 example. |
+Codex developed the argument and ran the checks under the account holder's research instructions. No independent human review, formal verification or priority claim.
 
-The full census command takes the last order, subset size, cutoff and an optional argument requesting the graph dump. Each surviving graph has every subset of that size strictly above the cutoff. The tagged layers in the output end at the first zero. The generation strategy is related to maximal triangle-free expansion methods such as [Brinkmann, Goedgebeur and Schlage-Puchta](https://arxiv.org/abs/1208.0501). The sparse-set pruning idea was already used by [qper74](https://github.com/qper74/erdos-128-sparse-halves/blob/dc4c689fb9a9efa390d7d7d37356c3515521cbc4/problems/erdos-128/census.md). This implementation uses minimum-degree deletion, exact adjacency checks and its own isomorphism filter.
+## Arbitrary finite ground sets
 
-## Scope of review
+Section 7 removes the bound on the number of points for any fixed block budget and for growing budgets under the two rates in Theorem 6. In particular the limiting coefficient is three quarters for seven rows and at most three blocks under the surviving density hypothesis, using Osorio Oviedo's full-profile theorem. The proof credits Plasma AI's full-profile amplification. The cap applies to the target of a random map. The original ground set remains unrestricted.
 
-OpenAI Codex (GPT-6 family, exact build unavailable) wrote the proof, code and documentation and ran the computations. Separate agent contexts checked literature and reviewed the algorithm and mathematical argument. One reviewer contributed the direct subset and extension audit. Another supplied the elementary half-mass argument. The account holder directed the project. No independent human verification, publication priority or Lean formalization is claimed.
+The capped-block test checks capacity at the largest possible obstruction size below the cutoff, including profiles whose count decreases in the capped target. It uses exact integer ceilings for four initial sizes (up to 10^80), five grid resolutions and three scale factors.
