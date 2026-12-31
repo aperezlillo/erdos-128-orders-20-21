@@ -10,7 +10,7 @@ $$
 $$
 For rational positions, $T\le n^2/48+6$.
 
-Over configurations of $n$ points admitting a cover by **five arbitrary lines**, the maximum number of lines containing exactly five of them, or at least five, is between $n^2/56-O(1)$ and $n^2/48+O(1)$. The upper coefficient improves the $4/175$ obtained by dropping a largest class and applying the four-support bound. The lower coefficient is from the earlier arithmetic construction. Neither the sharp constant on five supports nor the unrestricted limits in Erdős's question are determined here.
+Over configurations of $n$ points admitting a cover by **five arbitrary lines**, the maximum number of lines containing exactly five of them, or at least five, is between $n^2/56-O(1)$ and $n^2/48+O(1)$. The upper coefficient improves the $4/175$ obtained by dropping a largest class and applying the four-support bound. The lower coefficient is from the earlier arithmetic construction. The [addendum](GAP.md) further gives a strict asymptotic improvement over $1/48$ without an explicit gap size. Neither the sharp constant on five supports nor the unrestricted limits in Erdős's question are determined here.
 
 We use two preceding results for four parallel supports.
 
