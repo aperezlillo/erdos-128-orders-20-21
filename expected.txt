@@ -1,0 +1,5 @@
+admissible splits and scalar inequalities: 31877
+nonzero differences and pairs of excluded colours: 144380
+cyclic colourings m=5..9, roots: 75
+Seijo colouring m=t=8, roots: 65
+All checks passed.

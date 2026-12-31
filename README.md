@@ -1,39 +1,28 @@
-# Erdős #128 · What happens at 20 and 21 vertices?
+# Rainbow cycles with two spare colours
 
-[Proof and method](PROOF.md) · [Problem](https://erdosproblemaday.com/problem/128) · [Formal statement](https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/128.lean)
+**aperezlillo · 31 December 2026**
 
-**Computer-assisted partial result by aperezlillo, 27 December 2026.** Among triangle-free graphs on 21 vertices, the largest possible minimum edge count induced by ten vertices is **6**. At 20 vertices the known value is **8**. We find just two extremal graphs up to isomorphism, the balanced expansions of the pentagon and the Petersen graph. Every uniform t-fold expansion of a triangle-free graph of order 21 admits a floor half costing at most **6t² + 4t floor(t/2)**, sharp for every positive integer t. We also obtain a deficit bound at order 20. The general conjecture is unresolved by this work.
+This is a partial result on [Erdős #811](https://erdosproblemaday.com/problem/811), the classification of graphs forced to appear rainbow in every sufficiently large balanced colouring with as many colours as edges. See the [formal statement](https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/811.lean).
 
-## Reproduction
+[PROOF.md](PROOF.md) proposes that **every graph with exactly one cycle and at least two edges outside that cycle** has this property. The graph need not be connected. For a fixed number $m$ of colours the proof counts rainbow cycles of length $3\le k\le m-2$. There are at least a constant times $n^k$ copies except when $m$ is a power of two and $k=m-2$. In that case the guaranteed order is $n^{k-1}$. Daniel Seijo's Remark 3 applies a balanced binary construction credited there to 6l5uar to obtain the matching upper bound. The full classification remains open.
 
-No downloads or libraries are required beyond Python 3.10+ and a C++17 compiler supporting GCC/Clang bit-count builtins. Run the following in this directory on a Unix-like system. A full audit may take several minutes. It explores the graph space from the singleton, without external graph files. The expected files are for comparison only.
+For $k=2^d-2$ and $d\ge3$, Section 5 gives $m_0(C_k)\le2^d<2^d+1=m_0^+(C_k)$. This establishes the universal existence case singled out in the scope remark after the repair-edge theorem of [6l5uar, Paper IV](https://github.com/6l5uar/erdos-811/blob/c06cc90bc2577b842463f2507fb01ed2b753f43b/paper/erdos811_asymptotic_laws_and_phase_transitions.tex). That work gives a construction-specific existence statement, the obstruction to positive density and a threshold for positive density when $d\ge12$.
+
+## Prior work
+
+* The colour averaging operators, results on short cycles, and extending copies by leaves are present in [6l5uar, Paper I](https://github.com/6l5uar/erdos-811/blob/main/paper/erdos811.tex). See also [Paper II](https://github.com/6l5uar/erdos-811/blob/main/paper/erdos811_general_theory.tex).
+* [ToskElCalcetin](https://erdosproblemaday.com/submission/e4886h) established the three-spare-colour regime for long cycles. [Daniel Seijo](https://github.com/palmentropyc/erdos-811/blob/main/PROOF.md) used two sets of omitted colours and a norm estimate for paths with fixed endpoints in a general argument for graphs with several cycles. His Remark 3 supplies the upper example. We also consulted the tracker reviews of [his extension](https://erdosproblemaday.com/submission/6ft9bi) and [Leandro Narosky's seven-colour cases](https://erdosproblemaday.com/submission/vxnnz3).
+* The key estimate here averages over all orders of a colour set. Inserting a free colour in a random slot bounds the sum of endpoint densities. A second-moment calculation then handles complementary palettes. Near equality forces an approximate binary addition table, where exact balance gives a lower bound through the exceptional edges. No priority claim is made beyond the material consulted.
+
+## Local checks
+
+Use Python 3.10 or later, standard library only. Run these commands in the directory containing this file.
 
 ```sh
-sh reproduce.sh
+python3 check.py > actual.txt
+diff -u expected.txt actual.txt
 ```
 
-For a quick check using the 33 stored representatives at order 20, run:
+[check.py](check.py) checks the choices of lengths and scalar inequalities for $5\le m\le256$, and the palette repairs for $m=8,16,32,64$. It counts ordered walks with integer arithmetic from every root of five cyclic distance colourings and of Seijo's $m=t=8$ colouring, testing the pointwise insertion inequality, monotonicity of the squared norms, and both moment bounds. The output is in [expected.txt](expected.txt). These finite checks cannot certify the asymptotic proof, the stability argument, or priority.
 
-```sh
-python3 -I check.py
-python3 -I witness.py
-c++ -O3 -std=c++17 extension.cpp -o extension
-./extension < audit6.graphs
-```
-
-The quick check is conditional on completeness of the stored lists. Run the full generation for that part.
-
-| File | Meaning |
-| --- | --- |
-| census.cpp | Generate and deduplicate eligible maximal triangle-free graphs. AUDIT adds direct checks of extensions, retained subsets and maximality. |
-| audit6.txt, audit7.txt | Order and number of survivors for the two exclusion thresholds. |
-| audit6.graphs, audit7.graphs | Final small layers from order 19 onward. Order followed by decimal adjacency masks, bit i for vertex i, starting at 0. |
-| extension.cpp, extension.txt | Independently test every possible neighbourhood of the added vertex for every retained order-20 parent. Columns give parent index, ten-set minimum, count of nine-sets costing at most six, count of ten-sets costing seven, and neighbourhood count. |
-| check.py, checks.txt | Quotient, edge count, minimum, minimizer count, set of positive edge frequencies and number of missing edges from their union. |
-| witness.py, witness.txt | Number of ten-sets, minimum, minimizer count and minimum doubled cost when another vertex is selected at half weight in the order-21 example. |
-
-The full census command takes the last order, subset size, cutoff and an optional argument requesting the graph dump. Each surviving graph has every subset of that size strictly above the cutoff. The tagged layers in the output end at the first zero. The generation strategy is related to maximal triangle-free expansion methods such as [Brinkmann, Goedgebeur and Schlage-Puchta](https://arxiv.org/abs/1208.0501). The sparse-set pruning idea was already used by [qper74](https://github.com/qper74/erdos-128-sparse-halves/blob/dc4c689fb9a9efa390d7d7d37356c3515521cbc4/problems/erdos-128/census.md). This implementation uses minimum-degree deletion, exact adjacency checks and its own isomorphism filter.
-
-## Scope of review
-
-OpenAI Codex (GPT-6 family, exact build unavailable) wrote the proof, code and documentation and ran the computations. Separate agent contexts checked literature and reviewed the algorithm and mathematical argument. One reviewer contributed the direct subset and extension audit. Another supplied the elementary half-mass argument. The account holder directed the project. No independent human verification, publication priority or Lean formalization is claimed.
+OpenAI Codex developed the argument, wrote the text and code, and ran the checks under user direction. No human mathematical review or formal verification of this proof is claimed.

@@ -1,84 +1,142 @@
-"""Audit the order-20 classification. Uses no external graph packages or stored labels."""
-import itertools
-from collections import Counter
-from pathlib import Path
+"""Finite consistency checks for PROOF.md, using integer arithmetic only."""
+from itertools import combinations
+from math import comb, factorial
+from functools import reduce
+from operator import xor
 
 
-def require(condition):
-    if not condition:
-        raise ValueError('verification failed')
+def parameter_checks():
+    cases = 0
+    for m in range(5, 257):
+        s, z = (m + 1) // 2, m // 2
+        for k in range(3, m - 1):
+            if (m, k) == (6, 3):
+                continue  # elementary triangle count
+            a = s - 1 if k == m - 2 else min(s - 2, k - 1)
+            b = k - a
+            assert 0 < a < s and 0 < b < z
+            if k == m - 2:
+                assert a >= 2 and a < m - s + 1 and b == z - 1
+            else:
+                r = s - a
+                assert a >= 2 and r >= 2
+                assert s < 1 + a * r
+                assert s * a * r < (1 + a * r) * (m - a)
+                assert m - s + 1 >= s
+            cases += 1
+    print("admissible splits and scalar inequalities:", cases)
 
 
-def identify(g):
-    # Quotient by equal open neighbourhoods. Recognise Petersen as KG(5,2).
-    blocks = list(dict.fromkeys(g))
-    size = len(blocks)
-    require(size in (5,10) and all(g.count(v) == 20//size for v in blocks))
-    adj = [{j for j,y in enumerate(blocks) if (x >> g.index(y)) & 1} for x in blocks]
-    if size == 5:
-        model = [{(i-1)%5, (i+1)%5} for i in range(5)]
-    else:
-        pairs = list(map(set,itertools.combinations(range(5), 2)))
-        model = [{j for j,y in enumerate(pairs) if x.isdisjoint(y)} for x in pairs]
-
-    def match(mapping):
-        u = len(mapping)
-        if u == size:
-            return True
-        for v in range(size):
-            if v not in mapping and all((j in adj[u]) == (w in model[v])
-                                        for j,w in enumerate(mapping)):
-                if match(mapping+[v]):
-                    return True
-        return False
-
-    require(match([]))
-    return 'C5' if size == 5 else 'Petersen'
+def circulant(m):
+    # Each nonzero cyclic distance is a colour of degree two.
+    n = 2 * m + 1
+    return [[min((x - y) % n, (y - x) % n) - 1 for y in range(n)]
+            for x in range(n)]
 
 
-def inspect(g,k):
-    n = len(g)
-    vertices = range(n)
-    require(all(0 <= g[i] < 1<<n and not (g[i]>>i)&1 for i in vertices))
-    edges=set()
-    for i,j in itertools.combinations(vertices,2):
-        adjacent = (g[i]>>j)&1
-        require(adjacent == (g[j]>>i)&1)
-        require(bool(adjacent) != bool(g[i]&g[j]))
-        if adjacent:
-            edges.add((i,j))
-    best = n*n
-    freq = Counter()
-    coverage = Counter()
-    for part in itertools.combinations(vertices,k):
-        mask = sum(1<<j for j in part)
-        cost = sum((g[j]&mask).bit_count() for j in part)//2
-        freq[cost] += 1
-        if cost <= best:
-            if cost < best:
-                best = cost
-                coverage.clear()
-            inside = edges.intersection(itertools.combinations(part,2))
-            require(len(inside)==cost)
-            coverage.update(inside)
-    return len(edges),best,freq[best],set(coverage.values()),len(edges-coverage.keys())
+def seijo(m):
+    # Daniel Seijo, Remark 3. Use t=m, a power of two. Vertex m*m is infinity.
+    t = m
+    n = m * t + 1
+    c = [[-1] * n for _ in range(n)]
+    for x, y in combinations(range(n), 2):
+        i, a = divmod(x, t)
+        j, b = divmod(y, t)
+        if y == n - 1:
+            colour = i
+        elif i == j == 0:
+            colour = a ^ b
+        elif i == 0 and a == b:
+            colour = 0
+        else:
+            colour = i ^ j
+        c[x][y] = c[y][x] = colour
+    return c
 
 
-def audit(path):
-    found = {}
-    for line in Path(path).read_text().splitlines():
-        n,data = line.split()
-        if int(n)!=20:
-            continue
-        g = list(map(int,data.split(',')))
-        require(len(g)==20)
-        name = identify(g)
-        require(name not in found)
-        found[name] = inspect(g,10)
-    require(found == {'Petersen': (60,8,540,{72},0), 'C5': (80,8,60,{6},0)})
-    for name in sorted(found):
-        print(name,found[name])
+def vectors(c, m, u):
+    """Count all ordered walks, with repeats, using exactly the specified set."""
+    n = len(c)
+    t = (n - 1) // m
+    neighbours = [[[y for y in range(n) if c[x][y] == a]
+                   for x in range(n)] for a in range(m)]
+    assert all(len(row) == t for colour in neighbours for row in colour)
+    palette = range(m)
+    levels = [[frozenset(s) for s in combinations(palette, r)]
+              for r in range(m + 1)]
+    count = {frozenset(): [int(x == u) for x in range(n)]}
+    scale = {0: 1}
+    previous_num, previous_den = 1, 1
+    for r in range(1, m + 1):
+        # f_A is count[A] divided by scale[r] for r>=1.
+        scale[r] = factorial(r) * t ** (r - 1)
+        for A in levels[r]:
+            v = [0] * n
+            for a in A:
+                for x, ways in enumerate(count[A - {a}]):
+                    if ways:
+                        for y in neighbours[a][x]:
+                            v[y] += ways
+            count[A] = v
+            assert sum(v) == t * scale[r]
+            assert max(v) <= scale[r]
+        for D in levels[r - 1]:
+            for y in range(n):
+                assert sum(count[D | {a}][y] for a in palette
+                           if a not in D) <= scale[r]  # (1)
+        num = sum(v * v for A in levels[r] for v in count[A])
+        den = len(levels[r]) * t * scale[r] ** 2
+        assert num * previous_den <= previous_num * den
+        previous_num, previous_den = num, den
+        for s in range(r + 1, (m + 1) // 2 + 1):
+            energy = 0
+            for S in levels[s]:
+                sub = [count[A] for A in levels[r] if A <= S]
+                energy += sum(sum(col) ** 2 for col in zip(*sub))
+            base = t * len(levels[s]) * (comb(s, r) * scale[r]) ** 2
+            assert s * energy <= base
+            if s - r >= 2 and r >= 2:
+                assert s * energy < base
+            if s - r == 1:  # (2)
+                assert s * energy * den * (m - s + 1) <= (
+                    base * (num * (m - s + 1) + (s - 1) * (den - num)))
 
 
-if __name__ == '__main__':
-    audit('audit7.graphs')
+def xor_checks():
+    cases = 0
+    for m in (8, 16, 32, 64):
+        assert reduce(xor, range(m)) == 0
+        for w in range(1, m):
+            pairs = [(x, x ^ w) for x in range(m) if x < (x ^ w)]
+            assert sorted(x for pair in pairs for x in pair) == list(range(m))
+            for a, b in combinations(range(m), 2):
+                p, q = next(pair for pair in pairs if a not in pair and b not in pair)
+                # The two-edge and single-edge repairs of Section 4.
+                assert reduce(xor, set(range(m)) - {a, b, p, q}) == w ^ a ^ b
+                assert reduce(xor, set(range(m)) - {a, p, q}) == w ^ a
+                assert reduce(xor, set(range(m)) - {b, p, q}) == w ^ b
+                cases += 1
+    print("nonzero differences and pairs of excluded colours:", cases)
+
+
+def main():
+    if not __debug__:
+        raise SystemExit("Run Python without -O so assertions are active.")
+    parameter_checks()
+    xor_checks()
+    roots = 0
+    for m in range(5, 10):
+        c = circulant(m)
+        for u in range(len(c)):
+            vectors(c, m, u)
+            roots += 1
+    print("cyclic colourings m=5..9, roots:", roots)
+    c = seijo(8)
+    for u in range(len(c)):
+        vectors(c, 8, u)
+    print("Seijo colouring m=t=8, roots:", len(c))
+    print("All checks passed.")
+
+
+if __name__ == "__main__":
+    main()
