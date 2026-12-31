@@ -1,0 +1,4 @@
+rational margins passed
+palette and budget cases 66495
+joint pairs of swap and omission choices 832
+injective sums with interleaved noncommuting steps 40

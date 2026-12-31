@@ -1,0 +1,7 @@
+extremal scalar ratios 19900
+centred scalar lists on half-integer grid 228757 nonzero ties 800
+low block projection populations 764
+distinct zero mode products 704
+balanced repaired colourings 40 vertices 6280
+average ideal reflection trace 6 1
+average ideal reflection trace 10 1
