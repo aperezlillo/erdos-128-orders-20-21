@@ -1,5 +1,7 @@
 # A shorter six-colour threshold for Erdős problem 1011
 
+**Priority correction · 31 December 2026.** The range 204–371 was already covered by [Bennet Luis Koch, Theorem 1, 12 December](https://zenodo.org/records/25136618/files/Koch-1011.pdf), which gives the formula from order 170. See also [the 27 December revision](https://zenodo.org/records/25685165/files/Koch-1011.pdf) and [the comparison by Davis and Codex](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-1011/PRIOR.md). We missed this in our initial comparison to the bound 372. The separate contribution here is a reproducible argument that forces up to seven witnesses from disjoint colouring clauses into a maximum matching, resulting in a correction at most 60 in the 13-deletion case. We make no priority claim for the method. The proof still uses the earlier Davis–Codex computation for 12 deletions. Thanks to the [external review](https://erdosproblemaday.com/submission/wpjz1g) for identifying the overlap.
+
 **aperezlillo · 29 December 2026 · Computer-assisted partial result**
 
 Write $T(x)=\lfloor x^2/4\rfloor$ and let $M_6(n)$ be the largest size of a simple triangle-free graph of order $n$ and chromatic number at least six.
@@ -8,7 +10,7 @@ Write $T(x)=\lfloor x^2/4\rfloor$ and let $M_6(n)$ be the largest size of a simp
 
 $$M_6(n)=T(n-12)-36=T(n)-6n,\qquad f_6(n)=T(n)-6n+1.$$
 
-Here $f_6$ uses the edge threshold convention in [Erdős #1011](https://erdosproblemaday.com/problem/1011). The contribution is the interval $204\le n\le371$ relative to the six-colour result of Cinna Davis and OpenAI Codex. The cutoff is sufficient. There is no claim of optimality or of a solution for general chromatic number.
+Here $f_6$ uses the edge threshold convention in [Erdős #1011](https://erdosproblemaday.com/problem/1011). This note gives an alternative proof in the indicated range. The cutoff is sufficient. There is no claim of optimality or of a solution for general chromatic number.
 
 ## 1. Inputs and reduction
 

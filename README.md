@@ -1,10 +1,12 @@
 # Erdős #1011 · Six colours from order 204
 
+**Priority correction · 31 December 2026.** The range 204–371 was already covered by [Bennet Luis Koch, Theorem 1, 12 December](https://zenodo.org/records/25136618/files/Koch-1011.pdf), which gives the formula from order 170. See also [the 27 December revision](https://zenodo.org/records/25685165/files/Koch-1011.pdf) and [the comparison by Davis and Codex](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-1011/PRIOR.md). We missed this in our initial comparison to the bound 372. The separate contribution here is a reproducible argument that forces up to seven witnesses from disjoint colouring clauses into a maximum matching, resulting in a correction at most 60 in the 13-deletion case. We make no priority claim for the method. The proof still uses the earlier Davis–Codex computation for 12 deletions. Thanks to the [external review](https://erdosproblemaday.com/submission/wpjz1g) for identifying the overlap.
+
 **aperezlillo · 29 December 2026 · Partial result**
 
 [Proof](PROOF.md) · [C++17 check](check.cpp) · [Problem](https://erdosproblemaday.com/problem/1011) · [Formal statement](https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/1011.lean) · [Community data](https://github.com/teorth/erdosproblems/blob/main/data/problems.yaml)
 
-For every n ≥ 204, the least edge count forcing a triangle in an n-vertex graph of chromatic number at least six is ⌊n²/4⌋ − 6n + 1. This extends the range n ≥ 372 in the [six-colour argument of Cinna Davis and OpenAI Codex](https://itsdavis.com/solved-conjectures/results/erdos-1011/constant/). The new calculation concerns the correction for a minimum deletion of 13 vertices. It keeps selected missing edges in the matching estimate and forces some witnesses for four-colourings into a maximum matching. No sharp transition or general formula for all parameters is claimed.
+For every n ≥ 204, the least edge count forcing a triangle in an n-vertex graph of chromatic number at least six is ⌊n²/4⌋ − 6n + 1. We build on the [six-colour argument of Cinna Davis and OpenAI Codex](https://itsdavis.com/solved-conjectures/results/erdos-1011/constant/). The new calculation concerns the correction for a minimum deletion of 13 vertices. It keeps selected missing edges in the matching estimate and forces some witnesses for four-colourings into a maximum matching. No sharp transition or general formula for all parameters is claimed.
 
 ## Reproduction
 
