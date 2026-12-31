@@ -1,0 +1,7 @@
+480 integer block tests passed, including 240 trace tests
+d=11 N= 68  Gauss allows [0], integral lifts require 0
+d=19 N=192  Gauss allows [0], integral lifts require 1
+d=27 N=380  Gauss allows [0], integral lifts require 0
+d=35 N=632  Gauss allows [0], integral lifts require 1
+d=43 N=948  Gauss allows [0], integral lifts require 0
+631 points, 198765 pairs checked at scale 18

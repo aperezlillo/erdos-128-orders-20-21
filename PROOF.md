@@ -1,75 +1,167 @@
-# The order-21 maximum and the order-20 equality cases for Erdős #128
+# A congruence obstruction for Euclidean two-distance sets and the isosceles maximum in dimension 35
 
-**aperezlillo · 27 December 2026 · Computer-assisted partial result**
+**aperezlillo · 31 December 2026 · Partial result on Erdős #503**
 
-Let s(G) denote the minimum edge count induced by exactly ten vertices of a finite simple graph G. At both orders 20 and 21 this is the floor half. We propose the following two results for triangle-free graphs.
+Write $B_d=d(d+1)/2$. The following is the arithmetic statement we prove.
 
-1. At order 21 the maximum of s(G) is **6**.
-2. At order 20 the maximum is **8**. Up to isomorphism the only graphs attaining 8 are the balanced blow-up of the five-cycle with four vertices per class and the balanced blow-up of the Petersen graph with two per class.
+**Theorem.** Suppose $d=8s+3$, $s\ge1$, and $0<a<b$ are integers with $ab\equiv2\pmod4$. If $N=B_d+2$ points in $\mathbb R^d$ have all squared distances between distinct points in $\{2a,2b\}$, then $s$ is odd. In particular for $d\equiv3\pmod{16}$ and $d\ge19$ such sets have size at most $B_d+1$.
 
-The value 8 at order 20 was already known. The [qper74 census](https://github.com/qper74/erdos-128-sparse-halves/blob/dc4c689fb9a9efa390d7d7d37356c3515521cbc4/problems/erdos-128/census.md) gives the bound through order 25, including s(G) ≤ 8 at order 21, and describes the order-21 example used below in connection with **eleven** vertices. The proposed contributions concern the sharp value at 21 and the exhaustive equality classification at 20. No priority claim is made. Neither the files nor the correctness of that census are needed for these two results.
+**Corollary.** In dimension 35 the maximum size of a set in which every three points have two equal distances is **631**.
 
-## Reduction to maximal graphs
+The last section deduces this corollary from the theorem and prior results. The problem of determining the maximum in arbitrary dimension remains open in this work.
 
-Fix b = 6 or 7. Call a graph eligible if every ten vertices induce at least b+1 edges. This property holds vacuously below order ten and is preserved under induced restriction and edge addition. Every triangle-free graph can be completed to a maximal triangle-free graph on its own vertex set. In a triangle-free graph, maximality is equivalent to each nonedge having a common neighbour. We generate exactly the eligible maximal triangle-free graphs up to isomorphism, starting from the singleton.
+## 1. Binary moments at equality
 
-Take such a graph F of order n+1 and let z be a minimum-degree vertex of degree d. Its neighbourhood S is independent. Complete F−z to a maximal triangle-free graph H. Every original nonedge outside the pairs internal to S retains a common neighbour, so completion adds edges only inside S. Thus H is eligible and has an isomorphic representative in the preceding layer by induction.
+We use the lattice and moments of [Lee and Yu, §2](https://arxiv.org/html/2612.35306v1), the half-weight refinement of [Javi Lopez, §2](https://github.com/Javilop/erdos-503-isosceles/blob/285cd1213bbd1e37275da950b72650414719cc3d/paper.tex), and a pointwise version of the distance identity as in [OpenAI Codex and Cinna Davis](https://itsdavis.com/solved-conjectures/results/erdos-503-isosceles/proof/). We give the computations needed here. In this residue class the binary Gram matrix has a one-dimensional radical. The key will be to compute the same bit from cubic moments and from a quadratic sum.
 
-Conversely, try S of size d in H, erase the edges inside S and add z adjacent precisely to S. The result is triangle-free. For maximality, S must dominate all vertices outside S and every nonadjacent pair across S and its complement must have a common neighbour outside S. These checks suffice. Nonedges within S share z. Nonedges entirely outside S preserve all common neighbours. The degree of i in S becomes deg_H(i)+1−deg_{H[S]}(i). Outside S it stays unchanged. We require every resulting degree to be at least d, so d ≤ δ(H)+1 and any vertex of degree below d is forced into S. Forced vertices have degree d−1 and hence cannot be adjacent in H. This proves completeness of the inverse step.
+Put $m=4s+1$, $t=2m=d-1$, $p=\binom t2$, $\lambda=ab/2$ and $\sigma=a+b$. Both $\lambda$ and $\sigma$ are odd. Notice that
+$$
+N=2m^2+3m+3=32s^2+28s+8,\qquad N-2(d+1)=p-1.
+$$
+Translate one point to zero. The integral span is an even integral lattice by polarization, since all its inner products are integral and all squared norms even, so nonzero vectors have length at least $\sqrt2$. Let $r\le d$ be its rank, $G$ its Gram matrix, $t'$ its binary Gram rank, and $X_i$ the integral coordinate columns. The augmented columns $(1,X_i)$ generate $\mathbb Z^{r+1}$. A bar denotes reduction modulo two. In $\mathbb F_2^N$ let $U$ be the row span of the reduced augmented matrix and $W=U^\perp$ for the dot product. By Lee and Yu, Theorem 2.4, the rank $R$ of the restricted dot product on $W$ satisfies
+$$
+p-1\le N-2(r+1)\le R\le 2\left\lfloor\tfrac12\binom{t'}2\right\rfloor\le p-1.
+$$
+Indeed $t'$ is even and $p$ is odd. Equality forces $r=d$, $t'=t$ and $U\subseteq W$, since $\dim(W\cap U)=\dim W-R=d+1$.
 
-## Search and audits
+Choose a lattice basis with
+$$
+G=\begin{pmatrix}H&2v\\2v^T&2\tau\end{pmatrix},\qquad
+\bar H=J=\bigoplus_{j=1}^m\begin{pmatrix}0&1\\1&0\end{pmatrix}.
+$$
+Binary basis changes lift by elementary operations. We also arrange $v\equiv0\pmod2$ by adding to the last basis vector twice an integral combination of the first $t$ with coefficient vector $l$ satisfying $Hl\equiv v\pmod2$. This replaces $v$ by $v+Hl$ and leaves the binary Gram matrix unchanged. Write $X_i=(x_i,r_i)$, $y_i=\bar x_i$, $z_i=\bar r_i$, and denote the coordinate words of the $y_i$ by $Y_1,\ldots,Y_t$, the last word by $z$. Products of words are pointwise. For **any** word $w$ define $T(w)=\sum_i w_i y_i y_i^T$. On $W$ this takes values in $V$, the $p$-dimensional space of alternating matrices (symmetric with zero diagonal). Write
+$$
+\ell(A)=\sum_{j=1}^m A_{2j-1,2j},\quad
+P_0(A,C)=\sum_{j<k}(JAJ)_{jk}C_{jk},\quad
+P=P_0+\ell\otimes\ell.
+$$
+$P_0$ is nonsingular and $P_0(J,A)=\ell(A)$. As $\ell(J)=1$, the radical of $P$ is precisely $\langle J\rangle$.
 
-The generator in census.cpp branches over the first available member of S in the closed neighbourhood of an undominated vertex. Once domination holds, it uses all available vertices as choices. Excluding earlier choices in later branches is valid because each solution has a first such member. The degree tests on partial S only get stricter when S grows. In audit mode every parent's resulting list of sets S is compared with a direct scan of all nonempty subsets, testing the completed child's degree and maximality from scratch.
+For an even-weight word set $q_*(w)=\mathrm{wt}(w)/2\bmod2$. The refinement we need is
+$$
+q_*(w)=Q(T(w)),\qquad w\cdot w'=P(T(w),T(w'))\quad(w,w'\in W), \tag{1}
+$$
+where $Q$ has polar form $P$ and value $J_{jk}$ on $S_{jk}=e_je_k^T+e_ke_j^T$ for $j<k$.
 
-A child fails eligibility if a ten-set costs at most b. The test branches on including or excluding a vertex. The cheapest remaining individual costs into the already chosen set give a lower bound since all additional edges are nonnegative. Every successful rejection supplies a ten-set counted directly, or reuses a saved ten-set after recounting it. Audit mode also checks every ten-set of each retained graph. Integer signature collisions cannot remove distinct graphs. A graph is discarded as a duplicate only after a complete bijection preserving adjacency. Vertex signatures refine degrees by three rounds of unordered neighbour sums. Skipping an unused identical-neighbourhood twin is valid since swapping those two twins is an automorphism.
+For completeness lift $w$ to integral $c$ with $\sum c_i=0$ and $\sum c_iX_i=0$, possible by correcting the even errors using augmented generation. Put
+$$
+C=\sum c_i X_i X_i^T,\quad q_i=X_i^TGX_i/2,\quad h=\sum c_iq_i=\mathrm{tr}(CG)/2,\quad R_c=\sum c_iq_iX_i.
+$$
+The diagonal of $C$ is even by the first moment. With $u_{ij}=q_i+q_j-X_i^TG X_j$, the identity $(u_{ij}-a)(u_{ij}-b)=ab\delta_{ij}$ summed against $c_j$ gives
+$$
+\lambda c_i=j_c-X_i^TG R_c+\tfrac12 X_i^TGCG X_i+hq_i,\qquad
+j_c=\tfrac12\sum c_j(q_j^2-\sigma q_j)\in\mathbb Z. \tag{2}
+$$
+Summing again against $c_i$ gives
+$$
+\lambda\sum c_i^2=\tfrac12\mathrm{tr}(CGCG)+h^2. \tag{3}
+$$
+Divide (3) by two. The right side as a quadratic polynomial on even-diagonal symmetric matrices is integral. On generators $2e_je_j^T$ and $S_{jk}$ its values are $3G_{jj}^2/2$ and $G_{jk}^2+G_{jj}G_{kk}/2$. Mixed coefficients involving a diagonal generator are even. Those for $S_{jk},S_{uv}$ are $G_{ju}G_{kv}+G_{jv}G_{ku}+G_{jk}G_{uv}$. Thus reduction depends only on the first $t$ coordinates and gives $Q(T(w))$. The left side reduces to $q_*(w)$ since $\lambda$ is odd. Polarization gives (1).
 
-The key final layer counts are:
+## 2. The radical coordinate and the fourth moments
 
-| Order | All ten-sets cost ≥ 7 | All ten-sets cost ≥ 8 |
-|---:|---:|---:|
-| 16 | 14,056 | 8,808 |
-| 17 | 50,312 | 15,101 |
-| 18 | 102,774 | 2,060 |
-| 19 | 19,379 | 2 |
-| 20 | 33 | 2 |
-| 21 | 0 | 0 |
+The restriction of $P$ to $T(W)$ has rank $p-1$, by (1). Thus $T(W)$ is either all of $V$ or a nonsingular hyperplane. As $U$ is the radical of $W$, we obtain $T(U)\subseteq\langle J\rangle$. Also $T(\mathbf1)=0$ by self-orthogonality of $U$. The $j$th column of $T(Y_j)$ equals the $j$th column of $T(\mathbf1)$, hence $T(Y_j)=0$. In particular all moments through degree three in $y$ vanish in the binary field.
 
-An empty first column at 21 proves the upper bound 6. The two representatives in the second column at 20 prove the maximal-graph part of the classification after the following checks.
+We claim
+$$
+T(z)=J,\qquad \bar\tau=1. \tag{4}
+$$
+Lift $z\in W$ as in (2). The reduction of $X_i^TGCGX_i/2$ depends only on $y_i$, since $Ge_d$ is even and $C$ has even diagonal. If $T(z)=0$ this reduction is linear in $y_i$ (the off-diagonal entries of $GCG$ are even) and $h\equiv\ell(T(z))=0$. Then (2) would express $z$ as an affine function of $y$, contrary to augmented generation. Hence $T(z)=J$, and $T(W)=V$. Now $h$ is odd. In (2) the off-diagonal quadratic part on $y$ from $GCG$ is given by $JJJ=J$ and cancels that of $hq_i$. The only remaining term outside the affine span of $y$ is $\bar\tau z$ from $hq_i$. This proves (4). In particular $q_*(z)=Q(J)=m(m+1)/2\bmod2=1$ by (1).
 
-## Sharpness and rigidity
+For a symmetric binary matrix $M$ put $F_M(y)=\sum_{j<k}M_{jk}y_jy_k$. For a binary alternating matrix $B$ we will use
+$$
+T(F_{JBJ})=B+\ell(B)J, \tag{5}
+$$
+where a polynomial denotes its evaluation word. Here are details. For $j<k$ in different exchange blocks, $Y_jY_k\in W$ by (4) and the vanishing lower moments. Its dot product with $w\in W$ is $T(w)_{jk}$. By (1) and surjectivity of $T$,
+$$
+T(Y_jY_k)=JS_{jk}J+cJ.
+$$
+The $j$th column vanishes by the third moments, so $c=0$. For $j,k$ in a single exchange block, the entries of $T(Y_jY_k)$ vanish on repeated indices. On four distinct indices one can reorder the factors to start with a pair in different blocks and apply the preceding formula. This gives $T(Y_jY_k)=J+S_{jk}$. Linearity gives (5). In particular $T(\bar q)=J$ since $\bar q=F_J(y)+\text{linear}(y)+z$ and $\ell(J)=1$.
 
-At order 21 start with five independent triples U_i in a cycle, joining consecutive triples completely. Add five independent shadows w_i, each joined to all of U_{i−1} and U_{i+1}, and one apex joined to all shadows. These are all edges. This is a blow-up of the triangle-free Mycielski graph of the pentagon. The independent program witness.py constructs it and checks all 352,716 ten-sets. The minimum is 6, attained 45 times.
+## 3. Integral cubic moments
 
-At order 20 the two final graphs in audit7.graphs have 60 and 80 edges. The program check.py groups equal open neighbourhoods and finds explicit isomorphisms of the quotients with the Petersen graph (disjointness of two-subsets of a five-set) and the pentagon, respectively. It directly enumerates all 184,756 ten-sets in each graph. The Petersen blow-up has 540 minimum sets of cost 8 and each edge occurs in 72 of them. The pentagon blow-up has 60 minimum sets of cost 8 and each edge occurs in 6 of them. Thus removing even one edge drops the minimum to at most 7. Every extremal triangle-free graph has a maximal completion in this list, so no proper spanning subgraph can be extremal.
+Use the lifts of (2) for $w=\mathbf1$ and $w=Y_j$. Choose $c_i=L_i+2e_i$ with $L_i=1$ or $L_i=(x_i)_j$, respectively. In this section $e$ denotes the correction word, not a basis vector. Because $T(w)=0$, write
+$$
+C=\begin{pmatrix}2D&K\\ K^T&2u\end{pmatrix},\quad
+B=\bar D,\qquad
+k=\bar K=\begin{cases}0&w=\mathbf1,\\ J e_j&w=Y_j,\end{cases}
+$$
+using (4), with $e_j$ here a coordinate basis vector. Then $h$ is even. The first $t$ entries of $\bar R_c$ are zero or $Je_j$, respectively, by $T(\bar q)=J$ and vanishing through degree three in $y$ together with $U\subseteq W$. Consequently $-X_i^TG R_c\equiv L_i$ up to a constant modulo two. The quadratic term of (2) reduces to $y_i^T J B J y_i$ since the cross terms involving $K$ have a factor two. It follows by affine spanning that **$B$ has zero diagonal**.
 
-## Consequences for larger graphs
+We need one more bit of (2). Substitute $c_i=L_i+2e_i$, subtract $\lambda L_i$ on the right, and divide by two. The result modulo two has the form
+$$
+\bar e_i=\text{affine}(y_i)+\eta z_i+\overline{h/2}F_J(y_i)+F_{JBJ}(y_i)+z_i k^T J y_i \tag{6}
+$$
+for some bit $\eta$. To verify it, put $M=GCG/2$. This matrix is integral, $\bar M_{yy}=JBJ$ has zero diagonal, $M_{yd}\equiv\tau HK\pmod2$ and $M_{dd}\equiv0\pmod4$. The last two congruences follow by block multiplication, using $G_{yd}=2v\equiv0\pmod4$. Hence $X_i^TMX_i/2$ contributes $F_{JBJ}$, a linear term and $z_i k^TJy_i$. The term $(h/2)q_i$ contributes $\overline{h/2}(F_J+z)$ up to a linear term.
+The remaining numerator $j_c-X_i^TG R_c-\lambda L_i$ is affine with even coefficients, by (2) modulo two and augmented generation. For the all-ones lift we have $\bar R_c=(0,1)$, since $z\cdot\bar q=1$ by (4). In this case $k=0$ and
+$$
+\eta=1+\overline{h/2}=1+\ell(B)+\bar u, \tag{7}
+$$
+where the first one comes from $-X_i^TG R_c/2$ and the second equality uses $h=\mathrm{tr}(DG_{yy})+2v^TK+2\tau u$.
 
-### A sharp bound for every uniform expansion of order 21
+Define the raw integral moment residues
+$$
+A=\tfrac12\sum_i x_i x_i^T\bmod2,\qquad
+A_j=\tfrac12\sum_i (x_i)_j x_i x_i^T\bmod2.
+$$
+They exist by the binary moment vanishings. In (6) the term with $F_J$ is killed by $T$ by (5). For $w=\mathbf1$, $B=A+T(\bar e)$, so (5)–(7) yield
+$$
+A=(1+\bar u)J. \tag{8}
+$$
+From now on $u$ denotes the all-ones lift's entry. For the $Y_j$ lift, $B=A_j+T(\bar e)$ and (5)–(6) similarly give
+$$
+A_j=T(zY_j)+\mu_j J\qquad(1\le j\le t)
+$$
+for some bits $\mu_j$. The arrays $(A_j)_{kl}$ and $T(zY_j)_{kl}$ are each symmetric in **all three indices**, including repeated indices. Thus $\mu_j J_{kl}=\mu_k J_{jl}$ for all $j,k,l$. Taking $k$ distinct from $j$ and $l$ the exchange partner of $k$ gives $\mu_j=0$.
 
-For any real q between 0 and 1/2, select ten vertices at full weight and one other at weight q in a triangle-free graph on 21 vertices. Count each edge by the product of its endpoint weights. There is a selection of cost at most **6 + 4q**. We give a deduction from the order-21 result above, independent of any external census of eleven-sets.
+This symmetry removes a possible carry when replacing integral coordinates by bits. Write $(x_i)_j=(y_i)_j+2a_{ij}$ with binary entries represented by zeros and ones. Let $D_{jk}=\sum_i(y_i)_j(y_i)_k/2\bmod2$. For distinct $j,k$,
+$$
+J_{jk}=T(zY_j)_{jk}=(A_j)_{jk}=D_{jk}+\sum_i(y_i)_j a_{ik}\pmod2.
+$$
+Swapping $j,k$ shows the two correction sums agree. Their sum cancels in $A_{jk}$, so $D_{jk}=A_{jk}$. In particular
+$$
+q_*(Y_jY_k)=\beta J_{jk}\quad(j<k),\qquad \beta=1+\bar u. \tag{9}
+$$
 
-For any minimum ten-set A, put B = V ∖ A. If every vertex of B sees at least six members of A, then B is independent by pairwise intersection of the neighbourhoods in A, giving a zero-cost selection. Otherwise choose a vertex of B with at most five neighbours in A. If s(G) ≤ 5, use 5 + 5q ≤ 6 + 4q. In the remaining case s(G) = 6 we prove that some ten-set of cost six has an outside vertex with at most four neighbours inside.
+## 4. Two evaluations of the sign
 
-Suppose to the contrary that **every** ten-set of cost 6 has each outside vertex adjacent to at least five of its members. Every eleven-set then spans at least nine edges. Indeed, removing a maximum-degree vertex from one with at most eight edges leaves at most six (for seven or eight edges its maximum degree is at least two). Equality at six is impossible since the removed vertex would have degree at most two in the eleven-set. Likewise an eleven-set with exactly nine edges has maximum degree at most two: removing a vertex of degree at least three would leave fewer than six edges or exactly six with a removed vertex of degree three.
+For the all-ones lift, $C=2D'$ since $k=0$. The upper block of $\bar D'$ is $B$ and its last diagonal entry is $\bar u$. The last column of $\overline{D'G}$ is zero and its upper block is $BJ$ regardless of $K/2$. Divide (3) by four and reduce modulo two. Every $c_i$ is odd, so
+$$
+N/4\equiv\tfrac12\mathrm{tr}((D'G)^2)+(h/2)^2
+\equiv\ell(B)+\ell(B)+\bar u=\bar u\pmod2. \tag{10}
+$$
+Indeed $h/2\equiv\ell(B)+\bar u$ by (7). For the first term the diagonal of $D'G$ modulo two consists of equal pairs $B_{2j-1,2j}$ and a final zero. Half the sum of its diagonal squares thus gives $\ell(B)$ modulo two. The off-diagonal products $(D'G)_{jk}(D'G)_{kj}$ for $j<k$ sum to zero modulo two. Those involving the last coordinate vanish, those within a pair vanish by the zero diagonal of $B$, and those between two pairs cancel on exchanging both indices with their partners.
 
-Fix A as above. Write the pattern of a vertex in B for its neighbours in A. The endpoints of any edge of B have disjoint patterns of size at least five, so they partition A into two independent five-sets. Group equal patterns together, pairing complementary classes X,Y whenever some edge joins them. Every edge of B runs inside one such pair. Vertices not in an active pair are isolated within B. For a pair X,Y let P be the five vertices in A missed by X. Then X ∪ P is independent, as is Y ∪ (A ∖ P).
+It remains to show $\beta=0$. We adapt the sign comparison of [Lopez, §3](https://github.com/Javilop/erdos-503-isosceles/blob/285cd1213bbd1e37275da950b72650414719cc3d/paper.tex). Put $U_0=\langle\mathbf1,Y_1,\ldots,Y_t\rangle$ and $W_0=U_0^\perp$. By (1), $q_*$ vanishes on $U_0$ since $T$ does. Translating even words by elements of $U_0$ and averaging therefore cancels the signs outside $W_0$. On $W_0$ the signs are constant on cosets of $U_0$. Hence
+$$
+\Re((1+\mathrm i)^N)=\sum_{w\text{ even}}(-1)^{q_*(w)}
+=|U_0|\sum_{w\in W_0/U_0}(-1)^{q_*(w)}. \tag{11}
+$$
+The quotient has dimension $N-2(t+1)=p+1$. A basis consists of $z$ and the $p$ products $Y_jY_k$ with $j<k$. They belong to $W_0$ by the known moments. To see independence, their dot products follow from (4) and (5). For two different exchange blocks the four cross products pair off into two pairs, each product paired with the one obtained by exchanging both indices with their partners, with no other nonzero pairings. The remaining $m$ within-block products and $z$ have all off-diagonal pairings one and diagonal zero. This last matrix is nonsingular since its size $m+1$ is even. These pairings prove the basis assertion.
 
-- No class of an active pair has size at least four. Five would give an independent ten-set. If one class has size four and neither side is larger, take the resulting independent nine-set and one vertex of B outside the pair. It adds at most five edges.
-- Suppose a class X has size three. Another pair is necessary since a lone pair has at most nine edges and attaining nine requires degree three. If two other pairs exist, select one vertex from each on a side seeing at most two members of P. Together with X ∪ P this costs at most four. The same works using two vertices on one side of the only other pair if both its sides have size at least two. Thus there are just two pairs, the other of sizes (p,1) with p ≤ 3. The first must have sizes (3,3). Otherwise there are at most 3·2+3 = 9 edges, with equality forcing degree three. There is an isolated vertex b in B outside both pairs, since 6+p+1 ≤ 10. Take an edge uv from the second pair. Adding u,v to X ∪ P or to Y ∪ (A ∖ P) gives cost exactly 6 in each case, five incidences into the chosen half of A and the edge uv. Thus b sees at least five members of each ten-set. Since b is isolated in B it sees all of A, impossible because A has an edge.
-- Now all active classes have size at most two. There must be at least two pairs of sizes (2,2). With no such pair the edge count is at most two thirds the number of vertices. With only one, the other seven vertices can contribute at most four more edges, again fewer than nine altogether. The remaining three vertices must therefore include a third active pair. Take X ∪ P from the first pair. Add two vertices from the same side of the second pair seeing at most two in P each, and one vertex of the third pair seeing at most two in P. This ten-set has cost at most six, hence exactly six. Each added vertex sees exactly two in P. A vertex opposite the last one in the third pair therefore sees three in P and at most one other member of the ten-set. This contradicts the required five.
+By (9) every cross product has $q_*=0$, so each paired pair contributes a positive factor $2$ to the sum in (11). The within-block products have $q_*=\beta$ and $q_*(z)=1$. Their joint factor, summing over the choice of $z$ last, is
+$$
+\sum_{r=0}^m\binom mr(-1)^{\beta r+\binom r2}(1+(-1)^{1+r})
+=2(-1)^\beta\Im((1+\mathrm i)^m).
+$$
+Its sign is $(-1)^{s+\beta}$ since $m=4s+1$. The left side of (11) has sign $(-1)^s$ since $N\equiv4s\pmod8$. Thus $\beta=0$. Equations (9) and (10) imply $N/4$ is odd, so $s$ is odd. This proves the theorem.
 
-In a uniform t-fold blow-up set q = floor(t/2)/t. Take the ten full classes and floor(t/2) members of the partially weighted class. The same choice works in every spanning subgraph, giving at most **6t² + 4t floor(t/2)** edges, strictly below (21t)²/50.
+## 5. Dimension 35
 
-The bound is sharp for every positive integer t for the example in witness.py. At a minimum one can move selected mass between any two partial classes until one is empty or full, without increasing the cost, by the concavity argument below. This leaves ten full classes and floor(t/2) vertices in another class. For each fixed ten-set and extra vertex, the normalized cost is affine in q. It is at least 6 at q = 0 and at least 8 at q = 1/2 by the exhaustive minimum of 16 for 2e(T)+|N(x)∩T|. Interpolating gives the matching lower bound 6 + 4q for every such choice.
+Write $g(d)$ for the maximum size with at most two distances, and $I(d)$ for the isosceles maximum. By [Yi, Corollary 1.5](https://arxiv.org/abs/2611.05421v3), $I(35)=\max\{g(35),631\}$, since neither 35 nor 34 is an odd square minus three. We take this reduction as an external input.
 
-### Rigidity at order 20 and a deficit bound
+Suppose $g(35)\ge632$ and take 632 points. They have two distinct squared distances $\alpha<\delta$, since at most 36 are equidistant. We give the short rank argument behind the ratio reduction here for clarity. See [Larman, Rogers and Seidel](https://doi.org/10.1112/blms/9.3.261), [Bu et al., Proposition 4.1](https://arxiv.org/pdf/2610.40367v1), [Beltran](https://erdosproblemaday.com/submission/92zjhg) and [Davis and Codex](https://itsdavis.com/solved-conjectures/results/erdos-503-isosceles/proof/) for the classical bounds and their application to these dimensions.
 
-For a 20-vertex triangle-free template, either an entire ten-class choice costs at most 7t², or the template is one of the two equality cases. In these two cases, if D edges of the full blow-up are missing, averaging over the minimum ten-sets counted above gives at most **8t²−(2/15)D** for Petersen and **8t²−D/10** for the pentagon. Each deleted edge is counted with the frequency of its template edge. The complete lifts attain 8t²: shift selected mass between any two partially selected classes, keeping its sum fixed. The cost is affine or concave quadratic, so one endpoint does not increase cost and leaves at least one fewer partial class. The total 10t forces all final classes to be full or empty.
+Let $D$ be the squared distance matrix, $E$ the all-ones matrix and $A$ the adjacency matrix for squared distance $\alpha$. Every column of $D$ and $E$ belongs to the span of the constant vector, the vector of squared norms and the 35 coordinate columns. Thus
+$$
+\frac{\delta E-D}{\delta-\alpha}=kI+A,\qquad k=\frac{\delta}{\delta-\alpha}>1,
+$$
+has rank at most 37. The eigenvalue $-k$ of $A$ has multiplicity at least 595. Its minimal polynomial over the rationals must be linear, since each distinct conjugate would have that same multiplicity and $2\cdot595>632$. Being a rational algebraic integer, $k$ is an integer.
 
-These conclusions rely on the template hypothesis. The general sparse-half problem remains open in this work.
+Now $M=((\delta+\alpha)E-2D)/(\delta-\alpha)$ has rank at most 37, diagonal $\gamma=2k-1$ and off-diagonal entries $\pm1$. Cauchy–Schwarz on its nonzero eigenvalues gives
+$$
+(632\gamma)^2\le37\,\mathrm{tr}(M^2)=37\cdot632(\gamma^2+631).
+$$
+Hence $\gamma^2\le37\cdot631/595<49$, leaving $k=2,3$. In either case scale to squared distances $2(k-1),2k$. Since $k(k-1)\equiv2\pmod4$, the theorem excludes both cases at $s=4$.
 
-## Additional cross-checks
-
-Starting with the 33 stored parents, extension.cpp independently tries all 2²⁰ neighbourhoods on each. For an old ten-set T, its cost in the child is e(T)−e(T∩S). For a nine-set T augmented by the new vertex the cost is e(T)−e(T∩S)+|T∩S|. The program first looks for a certificate using old ten-sets of cost seven or nine-sets of cost at most six. If this fails it scans all nine- and ten-sets. In all 34,603,008 cases it finds cost at most six, even without requiring minimum degree or maximality of the child. This cross-check assumes the list of parents, whose completeness is addressed by the generation proof.
-
-For the order-21 example, the last output of witness.py is the minimum over ten-sets T and outside vertices x of 2e(T)+|N(x)∩T|. It equals 16. This extra computation is not needed for the unweighted result.
+Thus $I(35)=631$. Explicitly take the $630$ edge sums $e_i+e_j$ in $\mathbb R^{36}$, $i<j$, and their centroid $(1/18,\ldots,1/18)$. All lie in the affine hyperplane of coordinate sum two. The edge sums give only squared distances two and four and the centroid is equidistant from them. This is the known construction attributed to Alweiss and Weisenberg.
