@@ -1,0 +1,6 @@
+All 4096 one-cell subsets and 2000 random 4 x 3 subsets passed
+Eligible pairs [(258, 242), (259, 241)]
+Block count 187304 sites 6402338 independence 1998920 gain 2
+100000 rounded cuts passed, largest observed gap 692
+Fixed widths and padding passed through n=100000
+Padding and induction constants passed

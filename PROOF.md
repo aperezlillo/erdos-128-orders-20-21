@@ -1,75 +1,137 @@
-# The order-21 maximum and the order-20 equality cases for Erdős #128
+# The best finite cuts of the 410-site penny packing
 
-**aperezlillo · 27 December 2026 · Computer-assisted partial result**
+**aperezlillo · 31 December 2026 · partial result on Erdős #1066**
 
-Let s(G) denote the minimum edge count induced by exactly ten vertices of a finite simple graph G. At both orders 20 and 21 this is the floor half. We propose the following two results for triangle-free graphs.
+Let $g(n)$ be the minimum independence number of a contact graph of $n$ points in the plane separated by at least one, with edges at distance one. Put $\lambda=\lim g(n)/n$, $\rho=64/205$ and
+$$
+K=\frac{2}{205}\sqrt{\frac{112\cdot120}{410}}=0.05585780178\ldots.
+$$
 
-1. At order 21 the maximum of s(G) is **6**.
-2. At order 20 the maximum is **8**. Up to isomorphism the only graphs attaining 8 are the balanced blow-up of the five-cycle with four vertices per class and the balanced blow-up of the Petersen graph with two per class.
+We use Adrián Castro Puertas's [410-site packing](https://github.com/acastro98/research/blob/df3f942090d604492b25c6c21803ce98794f61ca/mathematics/combinatorics/penny-graphs-410/v1/main.tex), including its geometry, local maxima and marked interiors. The assignment argument is due to [Tom de Groot](https://hexagonmath.org/2612.02197v1). We optimize cuts through individual blocks. A **patch** consists of any finite nonempty set of their blocks in this infinite packing, taking all their interiors and exactly the shared sites with both incident blocks present. The blocks here are the individual $X,Y,G,C,B,L$ and their half-turns. They need not be taken in whole cells or form a connected set.
 
-The value 8 at order 20 was already known. The [qper74 census](https://github.com/qper74/erdos-128-sparse-halves/blob/dc4c689fb9a9efa390d7d7d37356c3515521cbc4/problems/erdos-128/census.md) gives the bound through order 25, including s(G) ≤ 8 at order 21, and describes the order-21 example used below in connection with **eleven** vertices. The proposed contributions concern the sharp value at 21 and the exhaustive equality classification at 20. No priority claim is made. Neither the files nor the correctness of that census are needed for these two results.
+## Results
 
-## Reduction to maximal graphs
+1. The smallest patch satisfying $\alpha/N<69/221$ has **6,402,338 points** and independence number **1,998,920**. The first strict square of full cells in Castro Puertas's paper has 7,921,054 points. The comparison ratio is de Groot's earlier upper bound.
+2. Every patch satisfies $\alpha\ge\rho N+K\sqrt N-O(1)$, with the coefficient sharp along a sequence. For arbitrary $n$,
+   $$
+   g(n)\le \rho n+K\sqrt n+7/4.
+   $$
+   The last bound allows a bounded amount of padding. The earlier square sequence gives coefficient $4\rho/\sqrt{410}=0.06167287\ldots$ on its own orders.
+3. [A separate argument](LIMIT.md) gives a finite approximation to $\lambda$ with a certified error and $g(n)=\lambda n+O(\sqrt n)$.
 
-Fix b = 6 or 7. Call a graph eligible if every ten vertices induce at least b+1 edges. This property holds vacuously below order ten and is preserved under induced restriction and edge addition. Every triangle-free graph can be completed to a maximal triangle-free graph on its own vertex set. In a triangle-free graph, maximality is equivalent to each nonedge having a common neighbour. We generate exactly the eligible maximal triangle-free graphs up to isomorphism, starting from the singleton.
+These results do not lower $\rho$ as an upper bound on the limit. The two optimality statements concern the patch class just defined.
 
-Take such a graph F of order n+1 and let z be a minimum-degree vertex of degree d. Its neighbourhood S is independent. Complete F−z to a maximal triangle-free graph H. Every original nonedge outside the pairs internal to S retains a common neighbour, so completion adds edges only inside S. Thus H is eligible and has an isomorphic representative in the preceding layer by induction.
+## The graph of blocks
 
-Conversely, try S of size d in H, erase the edges inside S and add z adjacent precisely to S. The result is triangle-free. For maximality, S must dominate all vertices outside S and every nonadjacent pair across S and its complement must have a common neighbour outside S. These checks suffice. Nonedges within S share z. Nonedges entirely outside S preserve all common neighbours. The degree of i in S becomes deg_H(i)+1−deg_{H[S]}(i). Outside S it stays unchanged. We require every resulting degree to be at least d, so d ≤ δ(H)+1 and any vertex of degree below d is forced into S. Forced vertices have degree d−1 and hence cannot be adjacent in H. This proves completeness of the inverse step.
+Write $P$ for a block of type $X,Y$ or their turns and $Q$ for one of type $G,C$ or their turns. In the following descriptions a link means one shared site. The data are Tables 1–4 and Lemma 2 of Castro Puertas. Every retained block contributes its own number of marked interiors to $\alpha$, exactly. Indeed, the marks remain independent and are never deleted. For the upper bound, assign each selected shared site to one of its two blocks whose designated interior is absent. Those two interiors touch, so this is always possible. The assigned set in each block is independent after the artificial edges to the designated interiors are included. The local maxima equal the numbers of marks.
 
-## Search and audits
+| Block | Interiors | Marks |
+|---|---:|---:|
+| $P$ | 30 | 10 |
+| $Q$ | 37 | 12 |
+| $B,L$ or their turns | 31 | 10 |
 
-The generator in census.cpp branches over the first available member of S in the closed neighbourhood of an undominated vertex. Once domination holds, it uses all available vertices as choices. Excluding earlier choices in later branches is valid because each solution has a first such member. The degree tests on partial S only get stricter when S grows. In audit mode every parent's resulting list of sets S is compared with a direct scan of all nonempty subsets, testing the completed child's degree and maximality from scratch.
+Index the cells by $(i,j)$, for translations $iU+jV$. For each fixed $i$, the vertical levels in increasing order are
+$$
+(G',C')_j,\ (X',Y')_j,\ (X,Y)_j,\ (G,C)_j,\ (G',C')_{j+1},\ldots.
+$$
+Each pair has a rung. Between each two consecutive levels the two links form a perfect matching. Thus at fixed $i$ there are two disjoint vertical paths when rungs are ignored, both with repeating word $QQPP$ up to phase.
 
-A child fails eligibility if a ten-set costs at most b. The test branches on including or excluding a vertex. The cheapest remaining individual costs into the already chosen set give a lower bound since all additional edges are nonnegative. Every successful rejection supplies a ten-set counted directly, or reuses a saved ten-set after recounting it. Audit mode also checks every ten-set of each retained graph. Integer signature collisions cannot remove distinct graphs. A graph is discarded as a duplicate only after a complete bijection preserving adjacency. Vertex signatures refine degrees by three rounds of unordered neighbour sums. Skipping an unused identical-neighbourhood twin is valid since swapping those two twins is an automorphism.
+For each fixed $P$ level, the rungs and horizontal connections form one doubly infinite path along $i$. A horizontal connection joins $X_i$ to $Y_{i+1}$ via $B_i,L_i$, or $X'_i$ to $Y'_{i-1}$ via the primed pair. Contract these two intermediate blocks out of the path for counting. These descriptions list all links, directly from Table 3. In particular any one vertical path and any one horizontal path have at most one $P$ in common.
 
-The key final layer counts are:
+## Exact bookkeeping
 
-| Order | All ten-sets cost ≥ 7 | All ten-sets cost ≥ 8 |
-|---:|---:|---:|
-| 16 | 14,056 | 8,808 |
-| 17 | 50,312 | 15,101 |
-| 18 | 102,774 | 2,060 |
-| 19 | 19,379 | 2 |
-| 20 | 33 | 2 |
-| 21 | 0 | 0 |
+Let $p,q$ count retained $P,Q$ blocks. Let $T$ count nonempty runs of retained vertices along the vertical paths, and $R$ runs along the horizontal paths on the retained $P$ vertices, counting a connection only if both intermediate blocks are retained. Write $a,b$ for the numbers of $P,Q$ vertices missing their rung partners. Call a pair of intermediate blocks complete if both and their two endpoints are present. First omit every intermediate block outside complete pairs. These omissions change none of $p,q,T,R,a,b$.
 
-An empty first column at 21 proves the upper bound 6. The two representatives in the second column at 20 prove the maximal-graph part of the classification after the following checks.
+The vertical link count is $p+q-T$. The rung counts are $(p-a)/2$ and $(q-b)/2$. There are $p-R-(p-a)/2$ complete pairs. Each adds 65 sites including three links, and 20 marks. Moreover
+$$
+p\le TR,\qquad z:=p+2T-q\ge0.
+$$
+The first follows by intersecting runs. For the second, a segment of the repeating word has at most two more $Q$ than $P$. Equality in a segment requires the whole word $QQ(PPQQ)^j$ for some $j\ge0$, with an even number of $P$.
 
-## Sharpness and rigidity
+Summing gives
+$$
+N=\tfrac{205}2p+76T-65R+32a-\tfrac12 b-\tfrac{77}2 z,\qquad
+\alpha=20p+12q+10a-20R.
+$$
+Put $D=205\alpha-64N$ and $F=69N-221\alpha$. Then
+$$
+D=56T+60R+2a+32b+4z,\qquad
+2F=p-120T-130R-4a-69b-9z,\tag{1}
+$$
+$$
+N=205F+12376T+13260R+442a+7072b+884z.\tag{2}
+$$
+Each omitted part of a connection, when restored, adds $s\in\{1,2\}$ intermediate blocks and at most $s$ links. Thus it adds at most $32s$ sites and exactly $10s$ marks. It decreases $F$ by at least $2s$ and increases $D$ by at least $2s$. In particular the smallest positive-$F$ patch has no such parts.
 
-At order 21 start with five independent triples U_i in a cycle, joining consecutive triples completely. Add five independent shadows w_i, each joined to all of U_{i−1} and U_{i+1}, and one apex joined to all shadows. These are all edges. This is a blow-up of the triangle-free Mycielski graph of the pentagon. The independent program witness.py constructs it and checks all 352,716 ten-sets. The minimum is 6, attained 45 times.
+## The first strict improvement
 
-At order 20 the two final graphs in audit7.graphs have 60 and 80 edges. The program check.py groups equal open neighbourhoods and finds explicit isomorphisms of the quotients with the Petersen graph (disjointness of two-subsets of a five-set) and the pentagon, respectively. It directly enumerates all 184,756 ten-sets in each graph. The Petersen blow-up has 540 minimum sets of cost 8 and each edge occurs in 72 of them. The pentagon blow-up has 60 minimum sets of cost 8 and each edge occurs in 6 of them. Thus removing even one edge drops the minimum to at most 7. Every extremal triangle-free graph has a maximal completion in this list, so no proper spanning subgraph can be extremal.
+For $F\ge1$, (1) requires
+$$
+TR\ge120T+130R+2.
+$$
+So $T>130$ and $R\ge\lceil(120T+2)/(T-130)\rceil$. By (2) we only need pairs with $12376T+13260R+205\le6,402,338$. The following exhaustive integer loop gives just $(259,241)$ and $(258,242)$.
 
-## Consequences for larger graphs
+```python
+for t in range(131, 6402338 // 12376 + 1):
+    r = (120*t + 2 + t-131) // (t-130)
+    while 12376*t + 13260*r + 205 <= 6402338:
+        print(t, r)
+        r += 1
+```
 
-### A sharp bound for every uniform expansion of order 21
+For $(259,241)$, $p\ge62412$ and $TR=62419$. At least $259-7=252$ vertical runs would have to contain exactly 241 retained $P$ vertices each. Every such run has positive contribution to $z$ by parity, impossible by (1).
 
-For any real q between 0 and 1/2, select ten vertices at full weight and one other at weight q in a triangle-free graph on 21 vertices. Count each edge by the product of its endpoint weights. There is a selection of cost at most **6 + 4q**. We give a deduction from the order-21 result above, independent of any external census of eleven-sets.
+For $(258,242)$, a strict improvement on the asserted size would require $F=1$ and $a=b=z=0$ by (2). Here $p=62422$. Complete rungs imply both vertical paths in each column have identical occupancy level by level. Since $z=0$, each of their paired runs contains an even number of $P$ vertices. Hence $4\mid p$, a contradiction.
 
-For any minimum ten-set A, put B = V ∖ A. If every vertex of B sees at least six members of A, then B is independent by pairwise intersection of the neighbourhoods in A, giving a zero-cost selection. Otherwise choose a vertex of B with at most five neighbours in A. If s(G) ≤ 5, use 5 + 5q ≤ 6 + 4q. In the remaining case s(G) = 6 we prove that some ten-set of cost six has an outside vertex with at most four neighbours inside.
+## Constructions
 
-Suppose to the contrary that **every** ten-set of cost 6 has each outside vertex adjacent to at least five of its members. Every eleven-set then spans at least nine edges. Indeed, removing a maximum-degree vertex from one with at most eight edges leaves at most six (for seven or eight edges its maximum degree is at least two). Equality at six is impossible since the removed vertex would have degree at most two in the eleven-set. Likewise an eleven-set with exactly nine edges has maximum degree at most two: removing a vertex of degree at least three would leave fewer than six edges or exactly six with a removed vertex of degree three.
+For positive integers $c,r,m$ with $c+r-1\le m\le cr$, choose $c$ nonincreasing positive column heights $h_i$ with $h_1=r$ and sum $m$. Starting at a common $QQ$ level, keep both vertical paths in column $i$ for the word $QQ(PPQQ)^{h_i}$. Keep precisely the complete horizontal connections between consecutive retained $P$ pairs in the same level. Then
+$$
+T=2c,\quad R=2r,\quad p=4m,\quad a=b=z=0.
+$$
+In fact every occupied $P$ level is an initial interval of columns, and the two members of each pair are joined. Thus
+$$
+N=410m+152c-130r,\qquad \alpha=128m+48c-40r,\qquad D=112c+120r.\tag{3}
+$$
+Take $c=129$, $r=121$, $m=15606$ by lowering just the last height to 118. This gives the claimed values with $F=2$.
 
-Fix A as above. Write the pattern of a vertex in B for its neighbours in A. The endpoints of any edge of B have disjoint patterns of size at least five, so they partition A into two independent five-sets. Group equal patterns together, pairing complementary classes X,Y whenever some edge joins them. Every edge of B runs inside one such pair. Vertices not in an active pair are isolated within B. For a pair X,Y let P be the five vertices in A missed by X. Then X ∪ P is independent, as is Y ∪ (A ∖ P).
+## Sharp boundary coefficient and padding
 
-- No class of an active pair has size at least four. Five would give an independent ten-set. If one class has size four and neither side is larger, take the resulting independent nine-set and one vertex of B outside the pair. It adds at most five edges.
-- Suppose a class X has size three. Another pair is necessary since a lone pair has at most nine edges and attaining nine requires degree three. If two other pairs exist, select one vertex from each on a side seeing at most two members of P. Together with X ∪ P this costs at most four. The same works using two vertices on one side of the only other pair if both its sides have size at least two. Thus there are just two pairs, the other of sizes (p,1) with p ≤ 3. The first must have sizes (3,3). Otherwise there are at most 3·2+3 = 9 edges, with equality forcing degree three. There is an isolated vertex b in B outside both pairs, since 6+p+1 ≤ 10. Take an edge uv from the second pair. Adding u,v to X ∪ P or to Y ∪ (A ∖ P) gives cost exactly 6 in each case, five incidences into the chosen half of A and the edge uv. Thus b sees at least five members of each ten-set. Since b is isolated in B it sees all of A, impossible because A has an edge.
-- Now all active classes have size at most two. There must be at least two pairs of sizes (2,2). With no such pair the edge count is at most two thirds the number of vertices. With only one, the other seven vertices can contribute at most four more edges, again fewer than nine altogether. The remaining three vertices must therefore include a third active pair. Take X ∪ P from the first pair. Add two vertices from the same side of the second pair seeing at most two in P each, and one vertex of the third pair seeing at most two in P. This ten-set has cost at most six, hence exactly six. Each added vertex sees exactly two in P. A vertex opposite the last one in the third pair therefore sees three in P and at most one other member of the ten-set. This contradicts the required five.
+For any patch, even with $s$ intermediate blocks in incomplete connections, (1) and the restoration estimates show
+$$
+N\le\tfrac{205}2 TR+76T+32(a+s)\le
+\frac{205}{8\cdot56\cdot60}D^2+16D.
+$$
+Here $D\ge56T+60R+2(a+s)$, and we used the arithmetic-geometric mean inequality. Solving this quadratic gives $D/205\ge K\sqrt N-O(1)$.
 
-In a uniform t-fold blow-up set q = floor(t/2)/t. Take the ten full classes and floor(t/2) members of the partially weighted class. The same choice works in every spanning subgraph, giving at most **6t² + 4t floor(t/2)** edges, strictly below (21t)²/50.
+For $m\ge1$ put $c=\min(m,\lceil\sqrt{15m/14}\rceil)$, $r=\lceil m/c\rceil$. These choices satisfy $r\le c$ and $c+r-1\le m\le cr$ (use $(c-1)(m-c)\ge0$). Hence $N_m\ge410m$, and
+$$
+D\le2\sqrt{112\cdot120m}+232.
+$$
+For $m\ge2$ use $c\ge\sqrt{15m/14}$ to bound $r$, and $m=1$ is direct. This proves sharpness.
 
-The bound is sharp for every positive integer t for the example in witness.py. At a minimum one can move selected mass between any two partial classes until one is empty or full, without increasing the cost, by the concavity argument below. This leaves ten full classes and floor(t/2) vertices in another class. For each fixed ten-set and extra vertex, the normalized cost is affine in q. It is at least 6 at q = 0 and at least 8 at q = 1/2 by the exhaustive minimum of 16 for 2e(T)+|N(x)∩T|. Interpolating gives the matching lower bound 6 + 4q for every such choice.
+### A uniform bound by varying cuts at fixed width
 
-### Rigidity at order 20 and a deficit bound
+For $n\ge994$ put $x=\sqrt{15n/(14\cdot410)}$, so $205K\sqrt n=224x$. Take the nearest integer $c$ to $x$ (round a tie upwards). Now vary $m\ge c$ at this fixed width, with $r=\lceil m/c\rceil$. As above $c+r-1\le m\le cr$. The initial order in (3) is $562c-130\le n$. Indeed $c\ge2$, for $c=2$ use $n\ge994$ and for $c\ge3$ use $n\ge (14\cdot410/15)(c-1/2)^2$. The orders increase with gaps either 280 or 410. Choose the largest $m$ with $N\le n$.
 
-For a 20-vertex triangle-free template, either an entire ten-class choice costs at most 7t², or the template is one of the two equality cases. In these two cases, if D edges of the full blow-up are missing, averaging over the minimum ten-sets counted above gives at most **8t²−(2/15)D** for Petersen and **8t²−D/10** for the pentagon. Each deleted edge is counted with the frequency of its template edge. The complete lifts attain 8t²: shift selected mass between any two partially selected classes, keeping its sum fixed. The cost is affine or concave quadratic, so one endpoint does not increase cost and leaves at least one fewer partial class. The total 10t forces all final classes to be full or empty.
+Then $r\le c+1$. Otherwise $m\ge c(c+1)+1$ gives
+$$
+ N\ge410c^2+432c+150>(14\cdot410/15)(c+1/2)^2\ge n .
+$$
+Thus $m\le(n+86)/410$ by (3). Using $r\le m/c+1-1/c$ gives
+$$
+ D-224x\le \frac{112(c-x)^2}{c}+120+\frac{120(86/410-1)}c<120 .
+$$
+For $432\le n<994$ instead take width one, using $m=1$ for $n<712$ and $m=2$ otherwise. These orders are 432 and 712 with $D=232,352$ respectively. In these two intervals we only need $D-224x<120$. Defining $x$ as above, this follows by evaluating at 432 and 712 respectively, since $x$ is increasing.
 
-These conclusions rely on the template hypothesis. The general sparse-half problem remains open in this work.
+Set $u=n-N$. On each of the $2r$ occupied horizontal levels the retained $P$ blocks form one interval with two free ends. At each end add zero, one or both consecutive intermediate blocks outwards, without including the next $P$ block. These extensions are disjoint, and each new block adds 31 interiors and one link, hence 32 sites and ten marks. Take $\lfloor u/32\rfloor$ such blocks. This is possible since $u\le409$, and $8r\ge16$ for $r\ge2$. For $r=1$ we have $u\le279$ because the next gap is 280, so at most eight suffice. This adds at most 24 to $D$.
 
-## Additional cross-checks
+Fill the remaining $0\le v\le31$ sites in distant groups using the [Chung–Graham–Pach construction described by Pach and Tóth](https://math.nyu.edu/~pach/publications/coincikk.pdf). It gives $g(v)\le\lceil6v/19\rceil$ using groups of 19, triangles and at most one final singleton or pair. Thus
+$$
+ 205g(n)-64n-205K\sqrt n\le120+24+
+ \max_{0\le v\le31}(205\lceil6v/19\rceil-64v)=350<205\cdot7/4 .
+$$
+For $0\le n<432$ use the same classical bound directly. Then $205g(n)-64n-205K\sqrt n\le(14n+3690)/19-205K\sqrt n$, a convex function below $205\cdot7/4$ at both 0 and 432. This proves the claimed all-order estimate. $\square$
 
-Starting with the 33 stored parents, extension.cpp independently tries all 2²⁰ neighbourhoods on each. For an old ten-set T, its cost in the child is e(T)−e(T∩S). For a nine-set T augmented by the new vertex the cost is e(T)−e(T∩S)+|T∩S|. The program first looks for a certificate using old ten-sets of cost seven or nine-sets of cost at most six. If this fails it scans all nine- and ten-sets. In all 34,603,008 cases it finds cost at most six, even without requiring minimum degree or maximality of the child. This cross-check assumes the list of parents, whose completeness is addressed by the generation proof.
-
-For the order-21 example, the last output of witness.py is the minimum over ten-sets T and outside vertices x of 2e(T)+|N(x)∩T|. It equals 16. This extra computation is not needed for the unweighted result.
+The mathematical work, code, tests and adversarial reviews are by OpenAI Codex under user direction. No formal certification, human verification or priority is claimed.

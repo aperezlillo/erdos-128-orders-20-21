@@ -1,0 +1,12 @@
+X augmented maximum 10
+Y augmented maximum 10
+G augmented maximum 12
+C augmented maximum 12
+B augmented maximum 10
+L augmented maximum 10
+Joined ports, coordinate box and period bounds passed
+Shift 0 0 contacts 952
+Shift 0 1 contacts 6
+Shift 1 -1 contacts 0
+Shift 1 0 contacts 8
+Shift 1 1 contacts 0
