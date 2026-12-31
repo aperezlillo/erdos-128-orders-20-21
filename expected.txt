@@ -1,0 +1,5 @@
+600 middle-branch cases, largest excess 1.039028
+160801 triples of real sizes on a mesh, maximum 7
+1995 rational examples with disconnected opposite graph
+25 lower examples checked by interpolation
+PASS
