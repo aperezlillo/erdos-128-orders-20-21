@@ -1,0 +1,8 @@
+772 rank rectangles, largest numerical deficit 0.965524
+500 irregular integer configurations checked
+All 16 binary squares tested, 4 patterns with zero slack
+fractional t=30 W/n^2=0.03661765
+fractional t=100 W/n^2=0.03661219
+fractional t=500 W/n^2=0.03661166
+fractional t=3000 W/n^2=0.03661165
+PASS
