@@ -1,2 +1,13 @@
-C5 (80, 8, 60, {6}, 0)
-Petersen (60, 8, 540, {72}, 0)
+rank decoding k=0: 1 naturally labelled posets
+rank decoding k=1: 1 naturally labelled posets
+rank decoding k=2: 2 naturally labelled posets
+rank decoding k=3: 7 naturally labelled posets
+rank decoding k=4: 40 naturally labelled posets
+rank decoding k=5: 357 naturally labelled posets
+rank decoding k=6: 4824 naturally labelled posets
+binary adjustment: 256 target sizes
+two-level mean w=1: 7/2
+two-level mean w=2: 161/16
+two-level mean w=3: 13009/512
+labelled shapes: 24, equal-size pairs: 132
+integer estimates: 6 scales passed

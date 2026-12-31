@@ -1,75 +1,150 @@
-# The order-21 maximum and the order-20 equality cases for Erdős #128
+# The second term for random monochromatic sublattices
 
-**aperezlillo · 27 December 2026 · Computer-assisted partial result**
+**aperezlillo** · 31 December 2026 · Partial result on [Erdős #1183(i)](https://erdosproblemaday.com/problem/1183)
 
-Let s(G) denote the minimum edge count induced by exactly ten vertices of a finite simple graph G. At both orders 20 and 21 this is the floor half. We propose the following two results for triangle-free graphs.
+All logarithms are to base two. A sublattice is a nonempty family of subsets closed under binary unions and intersections. Write $M(c)$ for the maximum size of a monochromatic sublattice in a colouring $c$ of all subsets of $[n]$, and $f(n)=\min_c M(c)$ over two-colourings.
 
-1. At order 21 the maximum of s(G) is **6**.
-2. At order 20 the maximum is **8**. Up to isomorphism the only graphs attaining 8 are the balanced blow-up of the five-cycle with four vertices per class and the balanced blow-up of the Petersen graph with two per class.
+**Theorem.** For independent fair colours, with probability tending to one,
+$$
+n\log n+n\log\log n-O(n)
+\quad \le M(c) \le \quad
+n\log n+n\log\log n+O(n).
+$$
+The lower bound holds for a sublattice containing $\varnothing$. In particular the second-order coefficient in probability is 1. Section 1 improves the upper error to $O(n\log\log n/\log n)$ for both $M(c)$ with high probability and $f(n)$ deterministically. The random lower bound gives no lower bound for $f(n)$, whose order remains open here.
 
-The value 8 at order 20 was already known. The [qper74 census](https://github.com/qper74/erdos-128-sparse-halves/blob/dc4c689fb9a9efa390d7d7d37356c3515521cbc4/problems/erdos-128/census.md) gives the bound through order 25, including s(G) ≤ 8 at order 21, and describes the order-21 example used below in connection with **eleven** vertices. The proposed contributions concern the sharp value at 21 and the exhaustive equality classification at 20. No priority claim is made. Neither the files nor the correctness of that census are needed for these two results.
+**Context.** [Chojecki, Theorem 1.3](https://www.ulam.ai/research/erdos1183.pdf) used a quotient poset and a random colouring to give an upper bound with leading coefficient 3. [Yi Yu, first preprint](https://aixiv.online/abs/2612.00776) reports the leading asymptotic in probability and an upper bound for $f(n)$ with error $O(n\log\log n)$. [Yu's second preprint](https://aixiv.online/abs/2612.01034) reports a lower bound of $n\log n-n\log\log\log n-O(n)$ in the colour of the empty set. These are comparisons with the indexed statements. The argument below proves both bounds directly. See [the source notes](RESEARCH.md) for limits of the literature check.
 
-## Reduction to maximal graphs
+## 1. An encoding by ranks of strict predecessor sets
 
-Fix b = 6 or 7. Call a graph eligible if every ten vertices induce at least b+1 edges. This property holds vacuously below order ten and is preserved under induced restriction and edge addition. Every triangle-free graph can be completed to a maximal triangle-free graph on its own vertex set. In a triangle-free graph, maximality is equivalent to each nonedge having a common neighbour. We generate exactly the eligible maximal triangle-free graphs up to isomorphism, starting from the singleton.
+For a finite poset $P$ let $J(P)$ denote its family of order ideals, including the empty ideal. Put $a(P)=|J(P)|$.
 
-Take such a graph F of order n+1 and let z be a minimum-degree vertex of degree d. Its neighbourhood S is independent. Complete F−z to a maximal triangle-free graph H. Every original nonedge outside the pairs internal to S retains a common neighbour, so completion adds edges only inside S. Thus H is eligible and has an isomorphic representative in the preceding layer by induction.
+**Lemma 1.** There are at most $\binom{m+k-1}{k}$ isomorphism types of $k$-point posets with at most $m$ ideals.
 
-Conversely, try S of size d in H, erase the edges inside S and add z adjacent precisely to S. The result is triangle-free. For maximality, S must dominate all vertices outside S and every nonadjacent pair across S and its complement must have a common neighbour outside S. These checks suffice. Nonedges within S share z. Nonedges entirely outside S preserve all common neighbours. The degree of i in S becomes deg_H(i)+1−deg_{H[S]}(i). Outside S it stays unchanged. We require every resulting degree to be at least d, so d ≤ δ(H)+1 and any vertex of degree below d is forced into S. Forced vertices have degree d−1 and hence cannot be adjacent in H. This proves completeness of the inverse step.
+**Proof.** Write $D_x=\{y:y<x\}$. Assign new labels $1,\ldots,k$ by processing vertices in order of increasing $|D_x|$. Since $y<x$ implies $D_y\subsetneq D_x$, all predecessors have already received new labels when a size group is processed. Sort that group lexicographically by the increasing lists of the new labels of its predecessors, breaking ties arbitrarily. This gives a linear extension with the strict predecessor sets nondecreasing in size-lexicographic order.
 
-## Search and audits
+Let $r_i$ be the one-based rank of $D_i$ among the ideals of the first $i-1$ vertices in size-lexicographic order. Old ideals remain ideals at every subsequent step. The new ideals at step $i$ all contain $D_i\cup\{i\}$, hence come strictly after $D_i$. The next predecessor set comes no earlier than $D_i$, so $1\le r_1\le\cdots\le r_k\le m$. From the sequence one recovers every $D_i$ by enumerating the ideals of the already reconstructed prefix. Counting weakly increasing sequences proves the claim. ∎
 
-The generator in census.cpp branches over the first available member of S in the closed neighbourhood of an undominated vertex. Once domination holds, it uses all available vertices as choices. Excluding earlier choices in later branches is valid because each solution has a first such member. The degree tests on partial S only get stricter when S grows. In audit mode every parent's resulting list of sets S is compared with a direct scan of all nonempty subsets, testing the completed child's degree and maximality from scratch.
+Every sublattice $\mathcal L$ is the family of ideals of a poset of at most $n$ variable coordinate classes, with each class replaced by the corresponding group of coordinates and a fixed base adjoined. Indeed remove the always-present and always-absent coordinates and identify coordinates having identical membership on the family. Set $y\le x$ if every member containing $x$ contains $y$. This is a partial order on the classes. The intersection of all members containing $x$ gives its principal ideal, and unions generate all ideals, with the empty ideal supplied by the minimum member.
 
-A child fails eligibility if a ten-set costs at most b. The test branches on including or excluding a vertex. The cheapest remaining individual costs into the already chosen set give a lower bound since all additional edges are nonnegative. Every successful rejection supplies a ten-set counted directly, or reuses a saved ten-set after recounting it. Audit mode also checks every ten-set of each retained graph. Integer signature collisions cannot remove distinct graphs. A graph is discarded as a duplicate only after a complete bijection preserving adjacency. Vertex signatures refine degrees by three rounds of unordered neighbour sums. Skipping an unused identical-neighbourhood twin is valid since swapping those two twins is an automorphism.
+For a fixed poset representative on $k\le n$ classes the coordinates must cover all $k$ classes, and two additional groups of constant coordinates are optional. Permute the $n$ coordinates and divide them into these $k+2$ ordered groups, with sizes positive for the first $k$ and nonnegative for the two constant groups. This gives at most $n!\binom{n+1}{k+1}$ assignments, allowing overcounting within groups. For $0\le k\le n$,
+$$
+\binom{m+k-1}k \bigg/ \binom{m+n-1}n
+=\prod_{i=k+1}^n\frac{i}{m+i-1}\le(n/m)^{n-k}.
+$$
+Summing over $k$ and using $\binom{n+1}{k+1}=\binom{n+1}{n-k}$ bounds the number of sublattices with exactly $m$ members by
+$$
+A_m=n!\binom{m+n-1}n(1+n/m)^{n+1}\le (m+n)^n(1+n/m)^{n+1}.
+$$
+Each is monochromatic with probability $2^{1-m}$. For $m\ge 2n$, successive terms $A_m2^{1-m}$ have ratio at most $(m+n)/(2m)\le3/4$.
 
-The key final layer counts are:
+In fact the upper estimate can have sublinear error. Write $x=\log n$, $y=\log x$ and set $m=\lceil n(x+y+3y/x)\rceil$. Then $\log(m+n)=x+y+(\log e+o(1))y/x$ by expansion at 1, while $\log(1+n/m)=O(1/x)=o(y/x)$. Thus $\log A_m\le n(x+y+(\log e+o(1))y/x)$. Since $\log e<3$, the union bound and the geometric tail give
+$$
+\Pr(M(c)\ge m)\le4 A_m2^{1-m}=2^{-\Omega(ny/x)}.
+$$
+This proves the upper bound and also gives $f(n)\le n\log n+n\log\log n+O(n\log\log n/\log n)$.
 
-| Order | All ten-sets cost ≥ 7 | All ten-sets cost ≥ 8 |
-|---:|---:|---:|
-| 16 | 14,056 | 8,808 |
-| 17 | 50,312 | 15,101 |
-| 18 | 102,774 | 2,060 |
-| 19 | 19,379 | 2 |
-| 20 | 33 | 2 |
-| 21 | 0 | 0 |
+## 2. Many different posets on one support
 
-An empty first column at 21 proves the upper bound 6. The two representatives in the second column at 20 prove the maximal-graph part of the classification after the following checks.
+Put
+$$
+ L=\lfloor\log\log n\rfloor,\quad w=L+\lfloor\log L\rfloor-12,\quad
+ a=w^2,\quad b=a+4L,\quad D=(w-1)w^2,\quad H=D+a\log w.
+$$
+Subsequent estimates are for sufficiently large $n$, uniformly for all integers $n/\log n\le N\le n$. In particular $w\sim L$ and
+$$
+ 2^w\le L2^L/4096\le w\log N/2048,
+$$
+because $\log N\ge (1-o(1))2^L$.
 
-## Sharpness and rigidity
+**Lemma 2.** On a fixed labelled set of $a$ positions there is a collection $\mathcal P$ of at least $2^{H-2b}$ posets, each with the same number $s\le 16w2^w+1$ of ideals. For any two different members $P,P'$,
+$$
+|J(P)\setminus J(P')|\ge 2^{w/4-1}.
+$$
+For any $j$ positions, at most $1+16(j/w+2)2^w$ ideals of a member are supported on these positions.
 
-At order 21 start with five independent triples U_i in a cycle, joining consecutive triples completely. Add five independent shadows w_i, each joined to all of U_{i−1} and U_{i+1}, and one apex joined to all shadows. These are all edges. This is a blow-up of the triangle-free Mycielski graph of the pentagon. The independent program witness.py constructs it and checks all 352,716 ten-sets. The minimum is 6, attained 45 times.
+**Proof.** Partition the labelled set into $w$ ordered levels of size $w$, each an antichain. Every vertex is below every vertex at least two levels higher. Between consecutive levels choose a bipartite graph of comparabilities, directed upwards. Transitivity holds by construction.
 
-At order 20 the two final graphs in audit7.graphs have 60 and 80 edges. The program check.py groups equal open neighbourhoods and finds explicit isomorphisms of the quotients with the Petersen graph (disjointness of two-subsets of a five-set) and the pentagon, respectively. It directly enumerates all 184,756 ten-sets in each graph. The Petersen blow-up has 540 minimum sets of cost 8 and each edge occurs in 72 of them. The pentagon blow-up has 60 minimum sets of cost 8 and each edge occurs in 6 of them. Thus removing even one edge drops the minimum to at most 7. Every extremal triangle-free graph has a maximal completion in this list, so no proper spanning subgraph can be extremal.
+At least half the graphs at one interface have both of the following properties for large $w$.
 
-## Consequences for larger graphs
+* Every upper vertex has at least one and at most $3w/4$ neighbours below.
+* The two-level poset has at most $16\cdot2^w$ ideals.
 
-### A sharp bound for every uniform expansion of order 21
+For the first property use the binomial tail bound and a union bound, giving failure probability at most $w(2^{-w}+e^{-w/8})$. For the second, in an independent fair graph the expected number of ideals is
+$$
+\sum_{u=0}^w \binom wu(1+2^{-u})^w,
+$$
+where $u$ is the number of missing lower vertices. The $u=0$ term is $2^w$. The terms $1\le u<2\log w$ sum to at most $2^{O((\log w)^2)}(3/2)^w=o(2^w)$, and the rest sum to at most $2^w(1+w^{-2})^w$. Markov's inequality proves the assertion.
 
-For any real q between 0 and 1/2, select ten vertices at full weight and one other at weight q in a triangle-free graph on 21 vertices. Count each edge by the product of its endpoint weights. There is a selection of cost at most **6 + 4q**. We give a deduction from the order-21 result above, independent of any external census of eleven-sets.
+Keep only such graphs. An ideal whose highest occupied level is $t$ fills all levels through $t-2$, leaving at most two levels to choose. If it is supported on $j$ positions then $t\le j/w+2$. This gives both ideal-count bounds, treating the first level separately and adding the empty ideal.
 
-For any minimum ten-set A, put B = V ∖ A. If every vertex of B sees at least six members of A, then B is independent by pairwise intersection of the neighbourhoods in A, giving a zero-cost selection. Otherwise choose a vertex of B with at most five neighbours in A. If s(G) ≤ 5, use 5 + 5q ≤ 6 + 4q. In the remaining case s(G) = 6 we prove that some ten-set of cost six has an outside vertex with at most four neighbours inside.
+The ordered levels can be recovered from the labelled poset. A vertex at level $t$ ends a chain of $t$ vertices by the positive lower degree condition, and cannot end a longer one. Thus before fixing the ideal count there are at least
+$$
+\frac{a!}{(w!)^w}\,2^{D-(w-1)}
+$$
+distinct labelled posets. The factorial ratio is at least $(w/e)^a$, using $a!\ge(a/e)^a$ and $w!\le w^w$. Pigeonholing over at most $16w2^w+1$ possible ideal counts costs $O(w)$ bits, so at least $2^{H-2b}$ posets remain for one common $s$, since $\log e<2$.
 
-Suppose to the contrary that **every** ten-set of cost 6 has each outside vertex adjacent to at least five of its members. Every eleven-set then spans at least nine edges. Indeed, removing a maximum-degree vertex from one with at most eight edges leaves at most six (for seven or eight edges its maximum degree is at least two). Equality at six is impossible since the removed vertex would have degree at most two in the eleven-set. Likewise an eleven-set with exactly nine edges has maximum degree at most two: removing a vertex of degree at least three would leave fewer than six edges or exactly six with a removed vertex of degree three.
+For two distinct posets choose a comparison $x<y$ present in one and absent in the other, interchanging them if needed. Work in the one where it is absent. If the level of $x$ is at or above the level of $y$, fill all levels strictly below that of $y$, include $y$, exclude $x$, choose the other positions at the level of $y$ freely and take nothing higher. There are at least $2^{w-2}$ choices. Otherwise $x$ is exactly one level below $y$. Fill all levels strictly below that of $x$, include every required neighbour of $y$ on the level of $x$, exclude $x$, choose the other lower vertices there freely and take precisely $y$ on its level and nothing above. This gives at least $2^{w/4-1}$ choices. In either case these ideals are forbidden in the other poset. Equal cardinality gives the same difference in the other direction. ∎
 
-Fix A as above. Write the pattern of a vertex in B for its neighbours in A. The endpoints of any edge of B have disjoint patterns of size at least five, so they partition A into two independent five-sets. Group equal patterns together, pairing complementary classes X,Y whenever some edge joins them. Every edge of B runs inside one such pair. Vertices not in an active pair are isolated within B. For a pair X,Y let P be the five vertices in A missed by X. Then X ∪ P is independent, as is Y ∪ (A ∖ P).
+## 3. Adjusting the size of the ideal family
 
-- No class of an active pair has size at least four. Five would give an independent ten-set. If one class has size four and neither side is larger, take the resulting independent nine-set and one vertex of B outside the pair. It adds at most five edges.
-- Suppose a class X has size three. Another pair is necessary since a lone pair has at most nine edges and attaining nine requires degree three. If two other pairs exist, select one vertex from each on a side seeing at most two members of P. Together with X ∪ P this costs at most four. The same works using two vertices on one side of the only other pair if both its sides have size at least two. Thus there are just two pairs, the other of sizes (p,1) with p ≤ 3. The first must have sizes (3,3). Otherwise there are at most 3·2+3 = 9 edges, with equality forcing degree three. There is an isolated vertex b in B outside both pairs, since 6+p+1 ≤ 10. Take an edge uv from the second pair. Adding u,v to X ∪ P or to Y ∪ (A ∖ P) gives cost exactly 6 in each case, five incidences into the chosen half of A and the edge uv. Thus b sees at least five members of each ten-set. Since b is isolated in B it sees all of A, impossible because A has an edge.
-- Now all active classes have size at most two. There must be at least two pairs of sizes (2,2). With no such pair the edge count is at most two thirds the number of vertices. With only one, the other seven vertices can contribute at most four more edges, again fewer than nine altogether. The remaining three vertices must therefore include a third active pair. Take X ∪ P from the first pair. Add two vertices from the same side of the second pair seeing at most two in P each, and one vertex of the third pair seeing at most two in P. This ten-set has cost at most six, hence exactly six. Each added vertex sees exactly two in P. A vertex opposite the last one in the third pair therefore sees three in P and at most one other member of the ten-set. This contradicts the required five.
+**Lemma 3.** For every integer $M\ge1$ there is a poset $T$ on at most $2\lfloor\log M\rfloor$ vertices with exactly $M$ ideals, each vertex belonging to at least $M/4$ ideals.
 
-In a uniform t-fold blow-up set q = floor(t/2)/t. Take the ten full classes and floor(t/2) members of the partially weighted class. The same choice works in every spanning subgraph, giving at most **6t² + 4t floor(t/2)** edges, strictly below (21t)²/50.
+**Proof.** Begin with the empty poset, with one ideal. Read the binary digits after the leading one. Double the count by adjoining an isolated vertex. For a one digit, follow this by placing a new minimum below everything, which adds one ideal. At its creation each vertex belongs to at least half the current $m\ge2$ ideals. If $h$ more doublings occur, this number grows by a factor $2^h$. At most one addition occurs before the next doubling and at most one after each doubling, so $M\le2^h(m+2)$. Hence the final fraction is at least $m/(2m+4)\ge1/4$. ∎
 
-The bound is sharp for every positive integer t for the example in witness.py. At a minimum one can move selected mass between any two partial classes until one is empty or full, without increasing the cost, by the concavity argument below. This leaves ten full classes and floor(t/2) vertices in another class. For each fixed ten-set and extra vertex, the normalized cost is affine in q. It is at least 6 at q = 0 and at least 8 at q = 1/2 by the exhaustive minimum of 16 for 2e(T)+|N(x)∩T|. Interpolating gives the matching lower bound 6 + 4q for every such choice.
+For given $N$ set
+$$
+Q=\lfloor b\log N+H-b\log b-5b\rfloor,\qquad M=Q-s-4L.
+$$
+Here $s\le 1+a\log N/128$ and $Q\sim b\log N$. Hence $0.98 b\log N\le M\le 1.01 b\log N$ for large $n$. Use Lemma 3 with $d=|T|\le3L$. On an ordered set of $b$ positions take the ordinal sum
+$$
+R_P=P\oplus C_{4L-d}\oplus T,
+$$
+where $C_u$ is a chain on $u$ vertices, and every position of an earlier part is below all of a later part. Fix the labelling within each part identically for every $P$. Since an ordinal sum of two posets has the sum of their ideal counts minus one, the number of nonempty ideals is
+$$
+q= s+(4L-d)+M-2=Q-d-2.
+$$
+In particular $Q-4L\le q\le Q$. Distinct shapes still differ in at least $2^{w/4-1}$ nonempty ideals in each direction.
 
-### Rigidity at order 20 and a deficit bound
+**Lemma 4.** For any $1\le j<b$, any $j$ positions support at most $0.9j\log N$ nonempty ideals of $R_P$.
 
-For a 20-vertex triangle-free template, either an entire ten-class choice costs at most 7t², or the template is one of the two equality cases. In these two cases, if D edges of the full blow-up are missing, averaging over the minimum ten-sets counted above gives at most **8t²−(2/15)D** for Petersen and **8t²−D/10** for the pentagon. Each deleted edge is counted with the frequency of its template edge. The complete lifts attain 8t²: shift selected mass between any two partially selected classes, keeping its sum fixed. The cost is affine or concave quadratic, so one endpoint does not increase cost and leaves at least one fewer partial class. The total 10t forces all final classes to be full or empty.
+**Proof.** If $j<w/2$, use $2^j=o(\log N)$. If any of the first $a$ positions is missing, every supported ideal lies in $P$. For $j\ge w/2$, Lemma 2 gives the bound
+$$
+1+16(j/w+2)2^w\le 1+(j+2w)\log N/128\le 1+5j\log N/128.
+$$
+If a chain position is missing, no ideal reaching $T$ is supported, giving at most $s+4L\le 0.02j\log N$ when $j\ge a$. In the remaining case a position of $T$ is missing, which excludes at least $M/4$ ideals by Lemma 3. Since $j\ge a$ and $b/a\to1$, the supported count is then at most $Q-M/4\le 0.8j\log N$ for large $n$. ∎
 
-These conclusions rely on the template hypothesis. The general sparse-half problem remains open in this work.
+## 4. One random extension
 
-## Additional cross-checks
+Fix a base set $B$ already of the desired colour, with $N$ coordinates unused. Assume colours strictly above its rank are fresh and independent. For each $b$-subset $S$ of the unused coordinates and each $P\in\mathcal P$, map the ordered positions to $S$ in increasing order and ask for all $q$ sets
+$$
+B\cup I,\qquad I\in J(R_P)\setminus\{\varnothing\},
+$$
+to have the desired colour. The base together with this family is a sublattice and contains its new top $B\cup S$.
 
-Starting with the 33 stored parents, extension.cpp independently tries all 2²⁰ neighbourhoods on each. For an old ten-set T, its cost in the child is e(T)−e(T∩S). For a nine-set T augmented by the new vertex the cost is e(T)−e(T∩S)+|T∩S|. The program first looks for a certificate using old ten-sets of cost seven or nine-sets of cost at most six. If this fails it scans all nine- and ten-sets. In all 34,603,008 cases it finds cost at most six, even without requiring minimum degree or maximality of the child. This cross-check assumes the list of parents, whose completeness is addressed by the generation proof.
+Let $X$ count successes. For two independent uniformly chosen candidates let $h$ be the number of common requested sets. Then
+$$
+\frac{\operatorname{Var}X}{(\mathbb E X)^2}=\mathbb E_{\rm pair} 2^h-1,
+$$
+since a joint request has probability $2^{-2q+h}$. Disjoint supports contribute nothing to the expectation of $2^h-1$. For support intersection size $1\le j<b$, Lemma 4 gives $h\le0.9j\log N$. A union bound over the $j$-subsets of one support gives probability at most $(b^2/N)^j$. These terms total $O(b^2N^{-0.1})$.
 
-For the order-21 example, the last output of witness.py is the minimum over ten-sets T and outside vertices x of 2e(T)+|N(x)∩T|. It equals 16. This extra computation is not needed for the unweighted result.
+Equal supports have probability $1/\binom Nb\le(b/N)^b$. Conditional on this, equal shapes have probability $1/|\mathcal P|$. Their contribution is at most
+$$
+(b/N)^b 2^{q-H+2b}\le 2^{-3b}.
+$$
+For distinct shapes on that support, the ordering is identical. Their contribution is at most
+$$
+(b/N)^b2^{q-2^{w/4-1}}\le 2^{H-5b-2^{w/4-1}}.
+$$
+Consequently the conditional probability of no extension is at most $p_n=2^{-\Omega(L^2)}$ by the second moment inequality, uniformly in the history. The search only needs colours through rank $|B|+b$.
+
+## 5. Stacking the extensions
+
+Start at $B=\varnothing$, using its colour. While $N=n-|B|\ge n/\log n$, test one extension as above. On success append its sublattice to the accumulated family and use the top as the new base. On failure take any fixed $b$ unused positions, then examine all single-coordinate enlargements of their union with $B$. These are $N-b$ fresh sets of rank $|B|+b+1$. If one has the right colour, append just that set and use it as the new base. Otherwise abort. Every choice can use deterministic tie-breaking. The new base dominates all earlier sets, so adjoining a successful block preserves both closure requirements. After either type of step all higher ranks remain unexamined.
+
+The total abort probability is at most $n2^{b-n/\log n}=o(1)$. There are at most $n/b$ tests, so the expected number of coordinates spent on failures is at most $(b+1)(n/b)p_n$. By Markov's inequality, with probability tending to one failures use at most $n/\log n$ coordinates. Including the unused tail, at most $2n/\log n$ positions then lie outside successful blocks.
+
+On a success with $N$ positions remaining we gain
+$$
+q\ge b(\log N+ L-O(1))
+$$
+new sets, since $H/b=w+\log w-O(1)$, $\log b=2\log w+o(1)$ and $w-\log w=L-O(1)$. Charge each of the $b$ coordinates its share. As the remaining count decreases from $n$, the sum of the $\log N$ charges is at least $\log(n!)- (2n/\log n)\log n=n\log n-O(n)$. The other charges contribute at least $nL-O(n)$. Replacing $L$ by $\log\log n$ changes the bound by $O(n)$. This proves the claimed lower bound. ∎
