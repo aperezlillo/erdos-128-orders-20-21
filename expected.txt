@@ -1,0 +1,14 @@
+16 distinct lines, 31 perpendicular pairs, designated lines perpendicular of degree 3
+L d H lists least-margin
+20 27 296 614 90
+23 29 425 1245 464
+25 33 516 2419 554
+25 35 436 1262 4106
+25 37 357 423 7608
+25 39 277 187 10550
+25 41 197 45 None
+25 43 118 14 None
+25 45 38 3 None
+triangles through 0: 0, graphs: 0, survivors: 0
+triangles through 0: 1, graphs: 0, survivors: 0
+triangles through 0: 2, graphs: 288, survivors: 0
