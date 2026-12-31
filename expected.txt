@@ -1,0 +1,7 @@
+Labelled simple graphs through order 6 = 33868
+Single planting CDF tests (three edge probabilities) = 525
+Two planting CDF tests on graphs = 171
+Selective CDF sums over all pairs of test laws = 1411200
+Of these, tests with gaps in selected sets = 705600
+Exact hypergeometric majorant tests = 27
+Block sum identities = 96

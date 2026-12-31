@@ -1,39 +1,34 @@
-# Erdős #128 · What happens at 20 and 21 vertices?
+# Erdős #1156 · Polynomial sets of chromatic numbers
 
-[Proof and method](PROOF.md) · [Problem](https://erdosproblemaday.com/problem/128) · [Formal statement](https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/128.lean)
+**aperezlillo · 31 December 2026**
 
-**Computer-assisted partial result by aperezlillo, 27 December 2026.** Among triangle-free graphs on 21 vertices, the largest possible minimum edge count induced by ten vertices is **6**. At 20 vertices the known value is **8**. We find just two extremal graphs up to isomorphism, the balanced expansions of the pentagon and the Petersen graph. Every uniform t-fold expansion of a triangle-free graph of order 21 admits a floor half costing at most **6t² + 4t floor(t/2)**, sharp for every positive integer t. We also obtain a deficit bound at order 20. The general conjecture is unresolved by this work.
+[Proof](PROOF.md) · [Problem](https://erdosproblemaday.com/problem/1156) · [Formal statement](https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/1156.lean)
+
+For the chromatic number of a random graph $G(n,p)$, let $M_K(n)$ be the largest probability carried by any $K$ integers, with arbitrary gaps. For fixed $0<p<1$, $0\le c<1/2$ and $K_n\le n^{c+o(1)}$, put $u=2/\log(1/(1-p))$ and $p_*=1-e^{-2}$. The proof gives the following bounds.
+
+| Edge probability | Upper bound on $\liminf M_{K_n}(n)$ | Threshold $t$ | $\Delta_t$ |
+|---|---|---|---|
+| $p\le p_*$ | $2c$ | $2c<t<1$ | $(t-2c)^2/(2t)$ |
+| $p>p_*$ | $0$ | $0<t<1$ | $1-\max\{u,2c\}$ |
+
+For these thresholds, the set of orders with $M_{K_n}(n)\le t$ has lower logarithmic density at least $\Delta_t$ and lower natural density at least $B_t/(e^{1/u}-1)$. At $p=1/2$ its lower limiting fraction in $[N,2N]$ is at least $(1+\sqrt2)B_t$. Here $B_t=[u(e^{(t-2c)/u}-1)-(t-2c)]/t$ for $p\le p_*$ and $B_t=e^{\Delta_t/u}-1$ otherwise.
+
+The exponent $1/2$ for the cardinality needed to capture probability tending to one uniformly over all large orders is sharp. The note includes an entropy corollary.
+
+**Scope and priority.** The $c=0$ case gives an independent proof of the negative answer to #1156(i). [Howe, Huffman, Kohlmeyer and Kruer](https://hexagonmath.org/2611.00582v1) proposed both answers in November 2026. A [subsequent review](https://erdosproblems.ai/wiki/problems/graph_coloring/E1156) identified a normalization issue. [Chan's December 2026 preprint](https://hexagonmath.org/pdf/2612.04864v1) addresses it and gives a theorem implying both answers at $p=1/2$. We make no priority claim for either answer.
+
+Sections 1–6 combine Heckel's location estimates and the planting method of Heckel and Riordan at two different sizes. They give the explicit phase and density bounds above for general fixed edge probabilities. They do not prove the every-order assertion in #1156(ii). Section 7 explains separately how Chan's written endpoint estimates imply a stronger zero limit inferior at $p=1/2$ for all $c<1/2$, with qualitative density bounds.
 
 ## Reproduction
 
-No downloads or libraries are required beyond Python 3.10+ and a C++17 compiler supporting GCC/Clang bit-count builtins. Run the following in this directory on a Unix-like system. A full audit may take several minutes. It explores the graph space from the singleton, without external graph files. The expected files are for comparison only.
+Run in this directory with Python 3.10 or later and standard shell tools.
 
 ```sh
-sh reproduce.sh
+python3 -I check.py > actual.txt && diff -u expected.txt actual.txt
 ```
 
-For a quick check using the 33 stored representatives at order 20, run:
+The program independently enumerates the 33,868 labelled graphs of orders zero through six. It compares exact laws at three rational edge probabilities with the planting and variance identities. It also checks selective summation on all ordered pairs of five-point laws with denominator six and all selections of values, and checks variance bounds and cancellation in finite examples. All arithmetic in these checks is exact. The program does not read the expected output.
 
-```sh
-python3 -I check.py
-python3 -I witness.py
-c++ -O3 -std=c++17 extension.cpp -o extension
-./extension < audit6.graphs
-```
+The checks test finite steps. The argument for the asymptotic theorem is written mathematics. The program does not verify the cited location theorems or the limits.
 
-The quick check is conditional on completeness of the stored lists. Run the full generation for that part.
-
-| File | Meaning |
-| --- | --- |
-| census.cpp | Generate and deduplicate eligible maximal triangle-free graphs. AUDIT adds direct checks of extensions, retained subsets and maximality. |
-| audit6.txt, audit7.txt | Order and number of survivors for the two exclusion thresholds. |
-| audit6.graphs, audit7.graphs | Final small layers from order 19 onward. Order followed by decimal adjacency masks, bit i for vertex i, starting at 0. |
-| extension.cpp, extension.txt | Independently test every possible neighbourhood of the added vertex for every retained order-20 parent. Columns give parent index, ten-set minimum, count of nine-sets costing at most six, count of ten-sets costing seven, and neighbourhood count. |
-| check.py, checks.txt | Quotient, edge count, minimum, minimizer count, set of positive edge frequencies and number of missing edges from their union. |
-| witness.py, witness.txt | Number of ten-sets, minimum, minimizer count and minimum doubled cost when another vertex is selected at half weight in the order-21 example. |
-
-The full census command takes the last order, subset size, cutoff and an optional argument requesting the graph dump. Each surviving graph has every subset of that size strictly above the cutoff. The tagged layers in the output end at the first zero. The generation strategy is related to maximal triangle-free expansion methods such as [Brinkmann, Goedgebeur and Schlage-Puchta](https://arxiv.org/abs/1208.0501). The sparse-set pruning idea was already used by [qper74](https://github.com/qper74/erdos-128-sparse-halves/blob/dc4c689fb9a9efa390d7d7d37356c3515521cbc4/problems/erdos-128/census.md). This implementation uses minimum-degree deletion, exact adjacency checks and its own isomorphism filter.
-
-## Scope of review
-
-OpenAI Codex (GPT-6 family, exact build unavailable) wrote the proof, code and documentation and ran the computations. Separate agent contexts checked literature and reviewed the algorithm and mathematical argument. One reviewer contributed the direct subset and extension audit. Another supplied the elementary half-mass argument. The account holder directed the project. No independent human verification, publication priority or Lean formalization is claimed.
+**Attribution.** Codex AI agents developed the argument, prepared the text and code and performed an adversarial review. No independent human verification or Lean proof is claimed.
