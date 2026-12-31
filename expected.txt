@@ -1,0 +1,8 @@
+Scalar comparisons passed. Conservative final margin per u: 20
+Completion grid checks: 5824
+Exchange checks: 256 point patterns and 4810 overlap profiles
+One-core control (1, 5) minimum empty-intersection span 12
+One-core control (1, 6) minimum empty-intersection span 16
+One-core control (2, 10) minimum empty-intersection span 27
+One-core control (2, 11) minimum empty-intersection span 31
+First strict ceiling comparison at r=15601: 3120 versus 3121
