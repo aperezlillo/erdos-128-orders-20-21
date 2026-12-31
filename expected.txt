@@ -1,0 +1,7 @@
+Melchior 14 15 13
+Melchior 15 20 7
+large-plane parameter tuples 22
+ordinary supports and paired block checked
+updated weighted exclusions 315
+exact cardinalities in odd dimensions 3 to 101 2500
+degree-ten exclusion arithmetic and one extra cardinality passed
